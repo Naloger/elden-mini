@@ -873,11 +873,12 @@ func _spawn_rancor_skulls(count: int) -> void:
 		skull_mesh.scale = Vector3.ONE * 1.45
 		skull.add_child(skull_mesh)
 
-		var glow := OmniLight3D.new()
-		glow.light_color = Color(1.0, 0.25, 0.05)
-		glow.light_energy = 3.0
-		glow.omni_range = 6.0
-		skull.add_child(glow)
+		if not (OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios")):
+			var glow := OmniLight3D.new()
+			glow.light_color = Color(1.0, 0.25, 0.05)
+			glow.light_energy = 3.0
+			glow.omni_range = 6.0
+			skull.add_child(glow)
 
 		var col := CollisionShape3D.new()
 		var shape := SphereShape3D.new()

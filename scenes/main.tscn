@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/volcano_rock_a.png" id="14_floor_a"]
 [ext_resource type="Texture2D" path="res://assets/textures/volcano_rock_n.png" id="15_floor_n"]
 [ext_resource type="Shader" path="res://shaders/volcano_sky.gdshader" id="16_sky_shader"]
+[ext_resource type="Script" path="res://scripts/mobile_optimizer.gd" id="17_mobile_opt"]
 
 [sub_resource type="ShaderMaterial" id="Mat_volcano_sky"]
 shader = ExtResource("16_sky_shader")
@@ -28,6 +29,8 @@ shader_parameter/smoke_density = 0.65
 
 [sub_resource type="Sky" id="Sky_volcano"]
 sky_material = SubResource("Mat_volcano_sky")
+process_mode = 2
+radiance_size = 0
 
 [sub_resource type="Environment" id="Environment_volcano"]
 background_mode = 2
@@ -109,6 +112,7 @@ radius = 0.45
 height = 1.8
 
 [node name="Main" type="Node3D" unique_id=1265529434]
+script = ExtResource("17_mobile_opt")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=924815358]
 environment = SubResource("Environment_volcano")

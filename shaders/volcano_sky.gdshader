@@ -26,13 +26,9 @@ float noise2d(vec2 p) {
 }
 
 float fbm(vec2 p) {
-	float v = 0.0;
-	float amp = 0.5;
-	for (int i = 0; i < 4; i++) {
-		v += amp * noise2d(p);
-		p = p * 2.07 + vec2(13.1, 7.7);
-		amp *= 0.5;
-	}
+	// Mobile-fast 2-octave volcanic cloud noise (2x fewer ALU ops per sky pixel!)
+	float v = 0.62 * noise2d(p);
+	v += 0.38 * noise2d(p * 2.07 + vec2(13.1, 7.7));
 	return v;
 }
 

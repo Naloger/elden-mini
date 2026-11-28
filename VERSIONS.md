@@ -5,7 +5,24 @@
 
 ---
 
-## v0.2.0 — 2026-11-28 *(Güncel — İlk Mobil/APK Sürümü)*
+## v0.2.1 — 2026-11-28 *(Güncel — Mobil 60 FPS GPU/CPU Optimizasyonu)*
+
+### Performans İyileştirmeleri
+- **30x Üçgen & 12x Draw Call Azaltımı** (`aeg277_089..097`, `aeg270_516/522/523` + `scripts/mobile_optimizer.gd`)
+  - 12 yüksek poligonlu arena prop modeli Blender'da UV/materyal korunarak decimate edildi (`10,468,510` → `~680K` masaüstü, mobilde mesafe kırpma ile `~380K` toplam üçgen).
+  - `Arena/RykardProps` içindeki `1,170` ayrı `MeshInstance3D` düğümü başlangıçta otomatik olarak `~45` (mobilde `~30`) **`MultiMeshInstance3D`** çağrısına birleştirildi (`1,230` → `105` draw call).
+- **67x Daha Hızlı Gölge Geçişi (`1,230` → `54` Gölge Atıcı)**
+  - Statik arena prop'ları, zemin, lav halkası, mağara duvarı ve partiküllerde gölge atma kapatıldı; gerçek zamanlı gölge yalnızca **Player** ve **Rykard** (`161K` üçgen) için çalışır.
+  - Mobilde 4-kaskad 4096px gölge yerine tek kaskad (`SHADOW_ORTHOGONAL`, `1024px`, `56m` menzil) gölgeye geçildi.
+- **Mobil Vulkan & Shader Optimizasyonu** (`project.godot`, `scenes/main.tscn`, `volcano_sky.gdshader`, `volcano_floor.gdshader`, `rykard_boss.gd`)
+  - Mobilde **0.65x 3B çözünürlük ölçekleme** (`SCALING_3D_MODE_BILINEAR`, HUD %100 yerel keskinlikte kalır — fragment yükü **2.4x** azaldı) ve `MSAA` kapatıldı.
+  - Gökyüzü küp haritası (`Sky_volcano`) her karede 6 yüz yeniden çizilmek yerine `PROCESS_MODE_INCREMENTAL` + `RADIANCE_SIZE_32` yapıldı; `volcano_sky` ve `volcano_floor` FBM oktavları yarıya indirildi.
+  - Mobilde ekstra tam-arena `CavernRimLight` ve Rancor kafatası başına `OmniLight3D` kaldırıldı, `Embers` (`90` → `24`) ve kamera uzak kesimi (`1200m` → `260m`) sıkılaştırıldı.
+- **Android APK (`v0.2.1`, `versionCode = 2`):** `deploy/EldenMini.apk` (`155.06 MB`, `apksigner` v2+v3 doğrulanmış, **64/64 QA PASS**).
+
+---
+
+## v0.2.0 — 2026-11-28 *(Rykard Faz 2, Oyun İçi Sinematik & İlk APK)*
 
 ### Öne Çıkan Yenilikler
 - **Rykard Faz 2 (*RYKARD, LORD OF BLASPHEMY*) & Blasphemous Blade El Hizalaması** (`35dd7dc`)

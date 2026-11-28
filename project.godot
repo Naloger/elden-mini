@@ -34,4 +34,7 @@ enabled=PackedStringArray("res://addons/godot_mcp_server/plugin.cfg", "res://add
 
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
-anti_aliasing/quality/msaa_3d=1
+anti_aliasing/quality/msaa_3d=0
+lights_and_shadows/directional_shadow/size=1024
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=1
+mesh_lod/lod_change/threshold_pixels=2.0

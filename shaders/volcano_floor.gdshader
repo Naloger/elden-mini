@@ -7,7 +7,9 @@ uniform float uv_scale = 0.16;
 varying vec3 world_pos;
 
 float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
 }
 
 float noise(vec2 p) {
@@ -22,11 +24,7 @@ float noise(vec2 p) {
 }
 
 float fbm(vec2 p) {
-	float v = 0.0;
-	v += 0.55 * noise(p);
-	v += 0.30 * noise(p * 2.3);
-	v += 0.15 * noise(p * 5.1);
-	return v;
+	return 0.65 * noise(p) + 0.35 * noise(p * 2.3);
 }
 
 void vertex() {
