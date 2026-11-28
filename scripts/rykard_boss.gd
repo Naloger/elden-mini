@@ -64,6 +64,21 @@ var _rest_pos: Dictionary = {}
 
 const PROJECTILE_SCRIPT := preload("res://scripts/boss_projectile.gd")
 
+# Real Elden Ring c4710.tae InvokeAttackBehavior windows (extracted via tools/extract_elden_tae.py):
+#   atk_0 (a000_003000): hitbox 1.100s -> 1.467s, cancel @ 1.667s
+#   atk_1 (a000_003001): hitbox 0.433s -> 0.867s, cancel @ 1.000s
+#   atk_2 (a000_003002): hitbox 1.133s -> 1.400s
+#   atk_3 (a000_003003): hitbox 1.133s -> 2.433s
+const TAE_ATK0_HIT_START := 1.10
+const TAE_ATK0_HIT_END := 1.47
+const TAE_ATK1_HIT_START := 0.433
+const TAE_ATK1_HIT_END := 0.867
+const TAE_ATK2_HIT_START := 1.133
+const TAE_ATK3_CAST_TIME := 1.133
+
+var _proj_fired: bool = false
+var _last_anim_state: State = State.IDLE
+
 func _ready() -> void:
 	add_to_group("boss")
 	hp = max_hp
@@ -202,7 +217,7 @@ func _set_bone_offset(idx: int, euler: Vector3, weight: float = 1.0) -> void:
 	_skel.set_bone_pose_rotation(idx, cur_q.slerp(target_q, weight))
 
 func _animate_skeleton(delta: float) -> void:
-	# Real Elden Ring Havok animations are driven by _anim_player
+	# Real Elden Ring Havok animations are driven by _anim_player (restarted cleanly on attack entry to stay locked to c4710.tae!)
 	if _anim_player and _anim_player.has_animation("idle"):
 		var target_clip := "idle"
 		match state:
@@ -214,7 +229,12 @@ func _animate_skeleton(delta: float) -> void:
 				target_clip = "atk_2" if _anim_player.has_animation("atk_2") else "idle"
 			State.P1_MAGMA_SPIT, State.P2_RYKARDS_RANCOR, State.P2_RAIN_OF_SKULLS:
 				target_clip = "atk_3" if _anim_player.has_animation("atk_3") else "idle"
-		if _anim_player.current_animation != target_clip:
+		var state_changed := (state != _last_anim_state)
+		_last_anim_state = state
+		if state_changed and target_clip != "idle":
+			_anim_player.stop()
+			_anim_player.play(target_clip, 0.15)
+		elif _anim_player.current_animation != target_clip:
 			_anim_player.play(target_clip, 0.25)
 		return
 
@@ -358,23 +378,27 @@ func _physics_process(delta: float) -> void:
 				_execute_queued_attack()
 
 		State.P1_BITE_LUNGE:
-			global_position += _lunge_dir * 18.0 * delta
-			if not _melee_hit_done and _player and is_instance_valid(_player):
-				if global_position.distance_to(_player.global_position) < 5.8 and _player.has_method("take_damage"):
+			var elapsed := _state_duration - _state_timer
+			# Synced to real c4710.tae anim 3000 hitbox window (1.10s -> 1.47s)
+			if elapsed >= 0.70 and elapsed <= TAE_ATK0_HIT_END:
+				global_position += _lunge_dir * 13.5 * delta
+			if not _melee_hit_done and elapsed >= TAE_ATK0_HIT_START and elapsed <= TAE_ATK0_HIT_END:
+				if _player and is_instance_valid(_player) and global_position.distance_to(_player.global_position) < 6.2 and _player.has_method("take_damage"):
 					_player.take_damage(26.0)
 					_melee_hit_done = true
 			if _state_timer <= 0.0:
 				_set_state(State.RECOVER, 1.25)
 
 		State.P1_MULTI_BITE:
-			global_position += _lunge_dir * 10.5 * delta
 			var elapsed := _state_duration - _state_timer
-			var step := int(elapsed / 0.42)
+			if elapsed >= 0.55 and elapsed <= 1.65:
+				global_position += _lunge_dir * 9.5 * delta
+			var step := int(elapsed / 0.55)
 			if step > _combo_step:
 				_combo_step = step
 				_melee_hit_done = false
-			if not _melee_hit_done and _player and is_instance_valid(_player):
-				if global_position.distance_to(_player.global_position) < 6.0 and _player.has_method("take_damage"):
+			if not _melee_hit_done and elapsed >= 0.85 and _player and is_instance_valid(_player):
+				if global_position.distance_to(_player.global_position) < 6.2 and _player.has_method("take_damage"):
 					_player.take_damage(18.0)
 					_melee_hit_done = true
 			if _state_timer <= 0.0:
@@ -382,7 +406,8 @@ func _physics_process(delta: float) -> void:
 
 		State.P1_BODY_SLAM:
 			var elapsed := _state_duration - _state_timer
-			if _combo_step == 0 and elapsed >= 0.55:
+			# Synced to real c4710.tae anim 3002 slam impact (1.133s)
+			if _combo_step == 0 and elapsed >= TAE_ATK2_HIT_START:
 				_combo_step = 1
 				_shake_camera(0.65)
 				_spawn_shockwave()
@@ -392,20 +417,49 @@ func _physics_process(delta: float) -> void:
 			if _state_timer <= 0.0:
 				_set_state(State.RECOVER, 1.35)
 
-		State.P1_MAGMA_SPIT, State.P1_SERPENT_SWEEP, State.P2_RYKARDS_RANCOR:
+		State.P1_MAGMA_SPIT:
+			var elapsed := _state_duration - _state_timer
+			if not _proj_fired and elapsed >= TAE_ATK3_CAST_TIME:
+				_proj_fired = true
+				_spawn_magma_spit(4)
 			if _state_timer <= 0.0:
-				_set_state(State.RECOVER, 1.1 if phase == 1 else 0.85)
+				_set_state(State.RECOVER, 1.1)
+
+		State.P1_SERPENT_SWEEP:
+			var elapsed := _state_duration - _state_timer
+			# Synced to real c4710.tae anim 3001 swipe window (0.433s -> 0.867s)
+			if not _proj_fired and elapsed >= TAE_ATK1_HIT_START:
+				_proj_fired = true
+				_spawn_shockwave()
+			if not _melee_hit_done and elapsed >= TAE_ATK1_HIT_START and elapsed <= TAE_ATK1_HIT_END:
+				if _player and is_instance_valid(_player) and global_position.distance_to(_player.global_position) < 6.8 and _player.has_method("take_damage"):
+					_player.take_damage(22.0)
+					_melee_hit_done = true
+			if _state_timer <= 0.0:
+				_set_state(State.RECOVER, 1.1)
+
+		State.P2_RYKARDS_RANCOR:
+			var elapsed := _state_duration - _state_timer
+			if not _proj_fired and elapsed >= TAE_ATK3_CAST_TIME:
+				_proj_fired = true
+				_spawn_rancor_skulls(6)
+			if _state_timer <= 0.0:
+				_set_state(State.RECOVER, 0.85)
 
 		State.P2_SWORD_COMBO:
-			global_position += _lunge_dir * 11.0 * delta
 			var elapsed := _state_duration - _state_timer
-			var step := int(elapsed / 0.52)
+			if elapsed >= TAE_ATK1_HIT_START:
+				global_position += _lunge_dir * 10.5 * delta
+			var step := int(maxf(0.0, elapsed - TAE_ATK1_HIT_START) / 0.45)
+			if not _proj_fired and elapsed >= TAE_ATK1_HIT_START:
+				_proj_fired = true
+				_spawn_shockwave()
 			if step > _combo_step:
 				_combo_step = step
 				_melee_hit_done = false
 				_shake_camera(0.45)
 				_spawn_flame_pillar(global_position + _lunge_dir * 5.0 + Vector3(randf_range(-3.0, 3.0), 0.0, 0.0))
-			if not _melee_hit_done and _player and is_instance_valid(_player):
+			if not _melee_hit_done and elapsed >= TAE_ATK1_HIT_START and _player and is_instance_valid(_player):
 				if global_position.distance_to(_player.global_position) < 6.8 and _player.has_method("take_damage"):
 					_player.take_damage(26.0)
 					_melee_hit_done = true
@@ -414,10 +468,14 @@ func _physics_process(delta: float) -> void:
 
 		State.P2_TAKERS_FLAMES:
 			var elapsed := _state_duration - _state_timer
-			var desired_step := int(elapsed / 0.12)
-			while _flame_step < desired_step and _flame_step < 7:
-				_flame_step += 1
-				_spawn_flame_pillar(global_position + _flame_dir * (float(_flame_step) * 3.4))
+			# Synced to real c4710.tae anim 3002 slam impact (1.133s)
+			if elapsed >= TAE_ATK2_HIT_START:
+				var desired_step := int((elapsed - TAE_ATK2_HIT_START) / 0.11) + 1
+				while _flame_step < desired_step and _flame_step < 7:
+					_flame_step += 1
+					if _flame_step == 1:
+						_shake_camera(0.55)
+					_spawn_flame_pillar(global_position + _flame_dir * (float(_flame_step) * 3.4))
 			if _state_timer <= 0.0:
 				_set_state(State.RECOVER, 0.95)
 
@@ -472,6 +530,7 @@ func _begin_telegraph() -> void:
 
 func _execute_queued_attack() -> void:
 	_melee_hit_done = false
+	_proj_fired = false
 	_combo_step = 0
 	if _player and is_instance_valid(_player):
 		_lunge_dir = (_player.global_position - global_position)
@@ -482,35 +541,30 @@ func _execute_queued_attack() -> void:
 
 	match _queued_attack:
 		State.P1_BITE_LUNGE:
-			_set_state(State.P1_BITE_LUNGE, 0.52)
+			_set_state(State.P1_BITE_LUNGE, 1.67) # c4710.tae anim 3000 cancel window
 
 		State.P1_MULTI_BITE:
-			_set_state(State.P1_MULTI_BITE, 1.25)
+			_set_state(State.P1_MULTI_BITE, 1.85)
 
 		State.P1_BODY_SLAM:
-			_set_state(State.P1_BODY_SLAM, 1.0)
+			_set_state(State.P1_BODY_SLAM, 1.65) # c4710.tae anim 3002 slam @ 1.133s
 
 		State.P1_MAGMA_SPIT:
-			_set_state(State.P1_MAGMA_SPIT, 0.65)
-			_spawn_magma_spit(4)
+			_set_state(State.P1_MAGMA_SPIT, 1.75) # c4710.tae anim 3003 cast @ 1.133s
 
 		State.P1_SERPENT_SWEEP:
-			_set_state(State.P1_SERPENT_SWEEP, 0.65)
-			_spawn_shockwave()
+			_set_state(State.P1_SERPENT_SWEEP, 1.05) # c4710.tae anim 3001 cancel @ 1.000s
 
 		State.P2_SWORD_COMBO:
-			_set_state(State.P2_SWORD_COMBO, 1.05)
-			_spawn_shockwave()
+			_set_state(State.P2_SWORD_COMBO, 1.45)
 
 		State.P2_TAKERS_FLAMES:
 			_flame_step = 0
 			_flame_dir = _lunge_dir
-			_shake_camera(0.55)
-			_set_state(State.P2_TAKERS_FLAMES, 1.0)
+			_set_state(State.P2_TAKERS_FLAMES, 2.05) # c4710.tae anim 3002 slam @ 1.133s + flame wave
 
 		State.P2_RYKARDS_RANCOR:
-			_set_state(State.P2_RYKARDS_RANCOR, 0.75)
-			_spawn_rancor_skulls(6)
+			_set_state(State.P2_RYKARDS_RANCOR, 1.80) # c4710.tae anim 3003 cast @ 1.133s
 
 		State.P2_RAIN_OF_SKULLS:
 			_rain_spawn_accum = 0.0

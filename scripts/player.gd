@@ -201,8 +201,8 @@ func _physics_process(delta: float) -> void:
 		State.ROLL:
 			_roll_elapsed += delta
 			_state_timer -= delta
-			# Real Elden Ring Medium Roll (a000_027100): 13 i-frames @ 30fps (~0.43s) + exact root-motion velocity curve (~4.34m)
-			_invulnerable = _roll_elapsed < 0.43
+			# Real Elden Ring Medium Roll (a000_027100 TAE JumpTable #8): 0.000s -> 0.4333s (13 i-frames @ 30fps) + 4.34m root curve
+			_invulnerable = _roll_elapsed < 0.4333
 			var roll_spd := _get_real_roll_speed(_roll_elapsed)
 			velocity.x = _dodge_dir.x * roll_spd
 			velocity.z = _dodge_dir.z * roll_spd
@@ -377,7 +377,7 @@ func trigger_attack() -> void:
 
 	_pending_aim_dir = aim_dir
 	_beam_pending = true
-	_beam_timer = 0.58 # Sync beam release with real a037_030000 thrust apex (0.67s / 1.15x)
+	_beam_timer = 0.52 # Sync beam release to exact a037_030000 TAE InvokeAttackBehavior start (0.600s / 1.15x)
 	change_state(State.ATTACK, true)
 
 func _spawn_serpent_beam(aim_dir: Vector3) -> void:

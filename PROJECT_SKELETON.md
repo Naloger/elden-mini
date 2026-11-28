@@ -12,7 +12,7 @@
 | Framework / Engine | Godot `4.7.2-stable` (Mobile renderer, GLES/Vulkan mobile compatible) |
 | Architecture style | Single-scene 3D boss-rush, explicit enum State Machines, signal-driven HUD |
 | Plugins | `godot_mcp_server`, `godot_state_charts`, `panku_console` |
-| Build / test commands | Headless QA gate: `Godot_v4.7.2-stable_win64_console.exe --headless --path . -s res://tools/verify_rig_and_anims.gd`; Visual QA: `... --path . -s res://tools/capture_visual_qa.gd` |
+| Build / test commands | Full 4-gate QA suite: `powershell -ExecutionPolicy Bypass -File tools/run_all_qa.ps1` (or `-SkipVisual` headless-only) |
 | Key conventions | Pure static meshes for weapons/shields; real Elden Ring `c0000`/`c4710` Havok NLA animations; right-handed X-reflected `c0000_Armature` (`R_Weapon`=Right, `L_Weapon`=Left) |
 
 ---
@@ -66,8 +66,13 @@ dev/
 │   ├── lava.gdshader                       # Animated glowing magma lake / lava pool shader
 │   └── volcano_sky.gdshader                # Procedural Volcano Manor caldera skybox shader
 ├── tools/
-│   ├── verify_rig_and_anims.gd             # Permanent headless automated rig/anim/HUD/skybox QA test (19 assertions)
-│   └── capture_visual_qa.gd                # Permanent Vulkan 8-view Visual QA screenshot harness (.agents/artifacts/visual_qa/)
+│   ├── run_all_qa.ps1                      # One-command 4-gate QA runner (Rig + E2E + Vulkan Visual QA + Diff Gate)
+│   ├── verify_rig_and_anims.gd             # Headless automated rig/anim/HUD/skybox QA test (19 assertions)
+│   ├── test_gameplay_e2e.gd                # Headless end-to-end locomotion, TAE i-frames, combat & phase E2E suite
+│   ├── capture_visual_qa.gd                # Vulkan 8-view Visual QA screenshot harness (.agents/artifacts/visual_qa/)
+│   ├── visual_diff_gate.gd                 # Zero-dependency Godot Image regression comparator + diff heatmap generator
+│   ├── extract_elden_tae.py                # Binary Elden Ring TAE3 (v0x1000D) parser -> docs/AnimationSheets/elden_ring_tae_data.json
+│   └── README.md                           # QA toolkit usage reference
 ├── assets/
 │   ├── crucible_knight.glb                 # Player armor (29 meshes, c0000_Armature, 5 clean NLA animations)
 │   ├── serpent_hunter.glb                  # Pure static Serpent-Hunter spear mesh (WP_A_0935)
