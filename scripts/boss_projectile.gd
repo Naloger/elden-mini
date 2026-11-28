@@ -34,10 +34,14 @@ func _physics_process(delta: float) -> void:
 				var desired := (target.global_position + Vector3(0, 1.0, 0) - global_position).normalized()
 				direction = direction.lerp(desired, clampf(homing_strength * delta, 0.0, 1.0)).normalized()
 			global_position += direction * speed * delta
+			if direction.length() > 0.1:
+				look_at(global_position + direction, Vector3.UP)
 
 		Kind.LAVA_BLOB:
 			velocity_vec.y -= 18.0 * delta
 			global_position += velocity_vec * delta
+			rotate_x(delta * 4.5)
+			rotate_z(delta * 3.2)
 			if global_position.y <= 0.12:
 				_transform_to_lava_pool()
 
@@ -61,19 +65,37 @@ func _physics_process(delta: float) -> void:
 				queue_free()
 
 const LAVA_SHADER := preload("res://shaders/lava.gdshader")
+const VFX_MAGMA_CROWN: PackedScene = preload("res://assets/vfx/rykard_magma_crown.glb")
 
 func _transform_to_lava_pool() -> void:
 	kind = Kind.LAVA_POOL
 	_age = 0.0
 	lifetime = 4.2
-	global_position.y = 0.04
-	scale = Vector3(3.4, 0.08, 3.4)
+	rotation = Vector3.ZERO
+	global_position.y = 0.06
+	scale = Vector3.ONE
+	# Replace flying lava chunk with bubbling lava pool + real Elden Ring s84711 magma splash crown!
 	for c in get_children():
-		if c is MeshInstance3D:
-			var sm := ShaderMaterial.new()
-			sm.shader = LAVA_SHADER
-			sm.set_shader_parameter("speed", 0.35)
-			(c as MeshInstance3D).set_surface_override_material(0, sm)
+		if not (c is CollisionShape3D):
+			c.queue_free()
+
+	var sm := ShaderMaterial.new()
+	sm.shader = LAVA_SHADER
+	sm.set_shader_parameter("speed", 0.35)
+
+	var pool := MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = 2.4
+	disc.bottom_radius = 2.6
+	disc.height = 0.08
+	pool.mesh = disc
+	pool.material_override = sm
+	add_child(pool)
+
+	var crown := VFX_MAGMA_CROWN.instantiate()
+	crown.scale = Vector3(1.1, 0.55, 1.1)
+	crown.position = Vector3(0.0, 0.15, 0.0)
+	add_child(crown)
 
 func _on_body_entered(body: Node) -> void:
 	if _hit_player or kind == Kind.LAVA_POOL:

@@ -64,7 +64,9 @@ dev/
 ├── shaders/
 │   ├── volcano_floor.gdshader              # Basalt volcanic arena floor with glowing magma cracks
 │   ├── lava.gdshader                       # Animated glowing magma lake / lava pool shader
-│   └── volcano_sky.gdshader                # Procedural Volcano Manor caldera skybox shader
+│   ├── volcano_sky.gdshader                # Procedural Volcano Manor caldera skybox shader
+│   ├── serpent_wind_blade.gdshader         # Serpent-Hunter radiant spectral wind-lance shader (s34060_a / s34041_a)
+│   └── rykard_magma_vfx.gdshader           # Rykard volcanic magma & screaming souls shader (s84005_a / s44010_a)
 ├── tools/
 │   ├── run_all_qa.ps1                      # One-command 4-gate QA runner (Rig + E2E + Vulkan Visual QA + Diff Gate)
 │   ├── verify_rig_and_anims.gd             # Headless automated rig/anim/HUD/skybox QA test (19 assertions)
@@ -82,6 +84,8 @@ dev/
 │   ├── rykard_cavern.glb                   # Surrounding volcanic caldera shell
 │   ├── aeg270_*.glb / aeg277_*.glb         # Extracted Volcano Manor pillars, rocks, and prop pieces + textures
 │   ├── textures/                           # Shared volcanic floor / environment textures
+│   ├── ui/                                 # Real Elden Ring HUD sprites sliced from 01_common.tpf.dcx (SB_FE / SB_FE_01)
+│   ├── vfx/                                # Real Elden Ring 3D VFX meshes & textures (s88830, s83063, s84042, s84005, s84711)
 │   └── anims/
 │       ├── player/                         # Raw extracted c0000 glTF animation references (a000_*)
 │       └── rykard/                         # Raw extracted c4710 glTF animation references (a000_*)

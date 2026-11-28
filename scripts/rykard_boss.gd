@@ -63,6 +63,12 @@ var _rest_pos: Dictionary = {}
 @onready var telegraph_ring: MeshInstance3D = $TelegraphRing
 
 const PROJECTILE_SCRIPT := preload("res://scripts/boss_projectile.gd")
+const VFX_RYKARD_LAVA_CHUNK: PackedScene = preload("res://assets/vfx/rykard_lava_chunk.glb")
+const VFX_RYKARD_MAGMA_CROWN: PackedScene = preload("res://assets/vfx/rykard_magma_crown.glb")
+const VFX_RYKARD_SKULL: PackedScene = preload("res://assets/vfx/rykard_skull.glb")
+const SHADER_RYKARD_MAGMA: Shader = preload("res://shaders/rykard_magma_vfx.gdshader")
+const TEX_LAVA_CRUST: Texture2D = preload("res://assets/vfx/s84005_a.png")
+const TEX_TORMENTED_SOULS: Texture2D = preload("res://assets/vfx/s44010_a.png")
 
 # Real Elden Ring c4710.tae InvokeAttackBehavior windows (extracted via tools/extract_elden_tae.py):
 #   atk_0 (a000_003000): hitbox 1.100s -> 1.467s, cancel @ 1.667s
@@ -576,7 +582,25 @@ func _shake_camera(amount: float) -> void:
 	if cam and cam.has_method("add_shake"):
 		cam.add_shake(amount)
 
+func _make_magma_shader_mat(soul_mix: float = 0.45, glow_strength: float = 1.65, flow_speed: float = 0.85, fade_top: float = 0.0) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.shader = SHADER_RYKARD_MAGMA
+	sm.set_shader_parameter("surface_tex", TEX_LAVA_CRUST)
+	sm.set_shader_parameter("souls_tex", TEX_TORMENTED_SOULS)
+	sm.set_shader_parameter("soul_mix", soul_mix)
+	sm.set_shader_parameter("glow_strength", glow_strength)
+	sm.set_shader_parameter("flow_speed", flow_speed)
+	sm.set_shader_parameter("fade_top", fade_top)
+	return sm
+
+func _apply_mat_recursive(n: Node, mat: Material) -> void:
+	if n is MeshInstance3D:
+		(n as MeshInstance3D).material_override = mat
+	for c in n.get_children():
+		_apply_mat_recursive(c, mat)
+
 func _spawn_magma_spit(count: int) -> void:
+	var magma_mat := _make_magma_shader_mat(0.25, 1.75, 1.0, 0.0)
 	for i in range(count):
 		var blob := Area3D.new()
 		blob.set_script(PROJECTILE_SCRIPT)
@@ -589,23 +613,16 @@ func _spawn_magma_spit(count: int) -> void:
 		var dir := _lunge_dir.rotated(Vector3.UP, spread).normalized()
 		blob.velocity_vec = dir * randf_range(11.0, 17.0) + Vector3(0.0, randf_range(7.0, 10.5), 0.0)
 
-		var mesh_inst := MeshInstance3D.new()
-		var sphere := SphereMesh.new()
-		sphere.radius = 0.65
-		sphere.height = 0.85
-		mesh_inst.mesh = sphere
-
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(1.0, 0.35, 0.05)
-		mat.emission_enabled = true
-		mat.emission = Color(1.0, 0.25, 0.02)
-		mat.emission_energy_multiplier = 3.2
-		mesh_inst.material_override = mat
-		blob.add_child(mesh_inst)
+		# Real Elden Ring Rykard Flying Lava Chunk (s84005.flver + real volcanic magma shader)
+		var chunk := VFX_RYKARD_LAVA_CHUNK.instantiate()
+		chunk.name = "LavaChunk"
+		_apply_mat_recursive(chunk, magma_mat)
+		chunk.scale = Vector3.ONE * randf_range(0.85, 1.25)
+		blob.add_child(chunk)
 
 		var col := CollisionShape3D.new()
 		var s := SphereShape3D.new()
-		s.radius = 0.7
+		s.radius = 0.85
 		col.shape = s
 		blob.add_child(col)
 
@@ -622,15 +639,9 @@ func _spawn_shockwave() -> void:
 	var mesh_inst := MeshInstance3D.new()
 	var torus := TorusMesh.new()
 	torus.inner_radius = 1.3
-	torus.outer_radius = 1.85
+	torus.outer_radius = 2.0
 	mesh_inst.mesh = torus
-
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(1.0, 0.35, 0.08)
-	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.25, 0.02)
-	mat.emission_energy_multiplier = 3.2
-	mesh_inst.material_override = mat
+	mesh_inst.material_override = _make_magma_shader_mat(0.45, 1.85, 1.5, 0.0)
 	wave.add_child(mesh_inst)
 
 	var col := CollisionShape3D.new()
@@ -648,27 +659,32 @@ func _spawn_flame_pillar(pos: Vector3) -> void:
 	pillar.set_script(PROJECTILE_SCRIPT)
 	pillar.kind = PROJECTILE_SCRIPT.Kind.FLAME_PILLAR
 	pillar.damage = 30.0
-	pillar.lifetime = 0.65
+	pillar.lifetime = 0.75
 
+	# Real Elden Ring Rykard Magma Eruption Crown (s84711.flver) at base!
+	var crown := VFX_RYKARD_MAGMA_CROWN.instantiate()
+	crown.name = "MagmaCrown"
+	_apply_mat_recursive(crown, _make_magma_shader_mat(0.35, 1.9, 1.2, 0.0))
+	crown.position = Vector3(0.0, -1.3, 0.0)
+	crown.scale = Vector3(1.25, 0.95, 1.25)
+	pillar.add_child(crown)
+
+	# Towering tormented-souls crimson magma column (textured with real s44010_a.png + top alpha dissolve!)
 	var mesh_inst := MeshInstance3D.new()
 	var cyl_mesh := CylinderMesh.new()
-	cyl_mesh.top_radius = 0.8
-	cyl_mesh.bottom_radius = 1.6
-	cyl_mesh.height = 4.5
+	cyl_mesh.top_radius = 0.55
+	cyl_mesh.bottom_radius = 1.55
+	cyl_mesh.height = 4.6
+	cyl_mesh.cap_top = false
+	cyl_mesh.cap_bottom = false
 	mesh_inst.mesh = cyl_mesh
-
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(1.0, 0.45, 0.08)
-	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.3, 0.04)
-	mat.emission_energy_multiplier = 4.5
-	mesh_inst.material_override = mat
+	mesh_inst.material_override = _make_magma_shader_mat(0.85, 2.0, 2.0, 1.0)
 	pillar.add_child(mesh_inst)
 
 	var col := CollisionShape3D.new()
 	var shape := CylinderShape3D.new()
-	shape.radius = 1.4
-	shape.height = 4.5
+	shape.radius = 1.45
+	shape.height = 4.8
 	col.shape = shape
 	pillar.add_child(col)
 
@@ -687,23 +703,21 @@ func _spawn_rancor_skulls(count: int) -> void:
 		var spread := (float(i) - float(count - 1) * 0.5) * 0.45
 		skull.direction = _lunge_dir.rotated(Vector3.UP, spread).normalized()
 
-		var mesh_inst := MeshInstance3D.new()
-		var sphere := SphereMesh.new()
-		sphere.radius = 0.55
-		sphere.height = 1.1
-		mesh_inst.mesh = sphere
+		# Real Elden Ring Rykard 3D Flaming Rancor Skull (s84042.flver + real s84040_a/n/em textures!)
+		var skull_mesh := VFX_RYKARD_SKULL.instantiate()
+		skull_mesh.name = "RancorSkull"
+		skull_mesh.scale = Vector3.ONE * 1.45
+		skull.add_child(skull_mesh)
 
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(1.0, 0.2, 0.1)
-		mat.emission_enabled = true
-		mat.emission = Color(1.0, 0.15, 0.05)
-		mat.emission_energy_multiplier = 4.0
-		mesh_inst.material_override = mat
-		skull.add_child(mesh_inst)
+		var glow := OmniLight3D.new()
+		glow.light_color = Color(1.0, 0.25, 0.05)
+		glow.light_energy = 3.0
+		glow.omni_range = 6.0
+		skull.add_child(glow)
 
 		var col := CollisionShape3D.new()
 		var shape := SphereShape3D.new()
-		shape.radius = 0.65
+		shape.radius = 0.75
 		col.shape = shape
 		skull.add_child(col)
 
@@ -717,23 +731,16 @@ func _spawn_sky_skull() -> void:
 	skull.damage = 22.0
 	skull.lifetime = 2.5
 
-	var mesh_inst := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.65
-	sphere.height = 1.2
-	mesh_inst.mesh = sphere
-
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(1.0, 0.15, 0.08)
-	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.1, 0.02)
-	mat.emission_energy_multiplier = 4.8
-	mesh_inst.material_override = mat
-	skull.add_child(mesh_inst)
+	# Real Elden Ring 3D Flaming Rancor Skull plummeting from caldera sky!
+	var skull_mesh := VFX_RYKARD_SKULL.instantiate()
+	skull_mesh.name = "SkySkull"
+	skull_mesh.scale = Vector3.ONE * 1.65
+	skull_mesh.rotation_degrees = Vector3(70.0, 0.0, 0.0)
+	skull.add_child(skull_mesh)
 
 	var col := CollisionShape3D.new()
 	var shape := SphereShape3D.new()
-	shape.radius = 0.75
+	shape.radius = 0.80
 	col.shape = shape
 	skull.add_child(col)
 

@@ -18,7 +18,13 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	global_position += direction * speed * delta
-	scale = Vector3(1.0 + _age * 0.4, 1.0, 1.0 + _age * 0.25)
+	scale = Vector3(1.0 + _age * 0.35, 1.0 + _age * 0.35, 1.0 + _age * 0.25)
+	var cone := get_node_or_null("WindCone") as Node3D
+	if cone:
+		cone.rotation.z += delta * 14.0
+	var lance := get_node_or_null("SpectralLance") as Node3D
+	if lance:
+		lance.rotation.z -= delta * 6.0
 
 func _on_body_entered(body: Node) -> void:
 	if _hit:

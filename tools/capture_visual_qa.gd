@@ -5,6 +5,7 @@ extends SceneTree
 ## Saves PNGs to dev/.agents/artifacts/visual_qa/ (gitignored!).
 
 func _init() -> void:
+	seed(42)
 	change_scene_to_file("res://scenes/main.tscn")
 	await process_frame
 	await process_frame
@@ -105,15 +106,48 @@ func _init() -> void:
 	await RenderingServer.frame_post_draw
 	root.get_viewport().get_texture().get_image().save_png(out_dir + "/07_roll.png")
 
-	# 8. Real Elden Ring Great Spear R1 Thrust (a037_030000 @ 0.78s)
+	# 8. Real Elden Ring Great Spear R1 Thrust + Real Serpent-Hunter Spectral Wind-Lance VFX!
 	ap.play("attack", 0.0)
 	ap.seek(0.78, true)
 	ap.pause()
-	cam.global_position = ppos + Vector3(2.5, 1.5, -0.5)
-	cam.look_at(ppos + Vector3(0.0, 1.0, -0.4), Vector3.UP)
+	player._spawn_serpent_beam(Vector3(0.0, 0.04, -1.0).normalized())
+	cam.global_position = ppos + Vector3(3.8, 2.0, 1.4)
+	cam.look_at(ppos + Vector3(0.0, 1.2, -4.5), Vector3.UP)
 	await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_viewport().get_texture().get_image().save_png(out_dir + "/08_attack.png")
 
-	print("Saved 8 Visual QA screenshots to: ", out_dir)
+	# Clean up Shot 8 Serpent-Hunter beam before Shot 9
+	for c in main.get_children():
+		if c is Area3D:
+			c.queue_free()
+	await process_frame
+
+	# 9. Real Elden Ring Rykard Lava Chunks, Magma Crown & Flaming Rancor Skulls VFX showcase!
+	boss.global_position = Vector3(0.0, 0.0, -14.0)
+	boss._lunge_dir = Vector3(0.0, 0.0, 1.0)
+	boss._spawn_flame_pillar(Vector3(-3.8, 0.0, -7.5))
+	boss._spawn_flame_pillar(Vector3(3.8, 0.0, -7.5))
+	boss._spawn_rancor_skulls(3)
+	boss._spawn_magma_spit(3)
+	# Position spawned skulls & chunks cleanly in frame so every real Elden Ring mesh is visible
+	var skull_i := 0
+	var lava_i := 0
+	for c in main.get_children():
+		if c is Area3D and c.get_node_or_null("RancorSkull"):
+			c.set_physics_process(false)
+			c.global_position = Vector3(-1.8 + float(skull_i) * 1.8, 2.6, -4.5)
+			c.look_at(Vector3(0.0, 2.4, 3.0), Vector3.UP)
+			skull_i += 1
+		elif c is Area3D and c.get_node_or_null("LavaChunk"):
+			c.set_physics_process(false)
+			c.global_position = Vector3(-1.6 + float(lava_i) * 1.6, 1.05, -2.8)
+			lava_i += 1
+	cam.global_position = Vector3(0.0, 3.0, 2.8)
+	cam.look_at(Vector3(0.0, 2.0, -8.0), Vector3.UP)
+	await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_viewport().get_texture().get_image().save_png(out_dir + "/09_rykard_vfx.png")
+
+	print("Saved 9 Visual QA screenshots to: ", out_dir)
 	quit()

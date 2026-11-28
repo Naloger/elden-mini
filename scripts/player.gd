@@ -50,6 +50,11 @@ var _pending_aim_dir: Vector3 = Vector3.FORWARD
 @onready var shield_pivot: Node3D = $Visual/ShieldPivot
 
 const BEAM_SCRIPT := preload("res://scripts/serpent_beam.gd")
+const VFX_SERPENT_LANCE: PackedScene = preload("res://assets/vfx/serpent_hunter_lance.glb")
+const VFX_SERPENT_CONE: PackedScene = preload("res://assets/vfx/serpent_hunter_cone.glb")
+const SHADER_SERPENT_WIND: Shader = preload("res://shaders/serpent_wind_blade.gdshader")
+const TEX_WIND_SWIRL: Texture2D = preload("res://assets/vfx/s34060_a.png")
+const TEX_WIND_STREAK: Texture2D = preload("res://assets/vfx/s34041_a.png")
 # Empirically aligned on true anatomical R_Weapon (+X Right Hand) in real Elden Ring c0000 idle (a000_000000)
 # serpent_hunter.glb local +Z is blade tip (+1.76m), aimed forward & gently upward (+0.06, +0.28, -0.96)
 const WEAPON_REST_BASIS := Basis(
@@ -380,32 +385,74 @@ func trigger_attack() -> void:
 	_beam_timer = 0.52 # Sync beam release to exact a037_030000 TAE InvokeAttackBehavior start (0.600s / 1.15x)
 	change_state(State.ATTACK, true)
 
+func _apply_shader_recursive(n: Node, mat: Material) -> void:
+	if n is MeshInstance3D:
+		(n as MeshInstance3D).material_override = mat
+	for c in n.get_children():
+		_apply_shader_recursive(c, mat)
+
 func _spawn_serpent_beam(aim_dir: Vector3) -> void:
 	var beam := Area3D.new()
 	beam.set_script(BEAM_SCRIPT)
 	beam.direction = aim_dir
 
-	var mesh_inst := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(2.4, 0.25, 4.0)
-	mesh_inst.mesh = box
+	# 1. Real Elden Ring Serpent-Hunter Spectral Wind-Lance (s88830.flver, extends along local -Y -> rotate +90 X to align -Z!)
+	var lance_mat := ShaderMaterial.new()
+	lance_mat.shader = SHADER_SERPENT_WIND
+	lance_mat.set_shader_parameter("wind_tex", TEX_WIND_SWIRL)
+	lance_mat.set_shader_parameter("core_color", Color(1.0, 0.98, 0.84))
+	lance_mat.set_shader_parameter("wind_color", Color(0.96, 0.85, 0.45))
+	lance_mat.set_shader_parameter("scroll_speed", 4.2)
+	lance_mat.set_shader_parameter("intensity", 3.4)
 
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(1.0, 0.92, 0.55)
-	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.85, 0.35)
-	mat.emission_energy_multiplier = 3.5
-	mesh_inst.material_override = mat
-	beam.add_child(mesh_inst)
+	var lance_pivot := Node3D.new()
+	lance_pivot.name = "SpectralLance"
+	var lance_inst := VFX_SERPENT_LANCE.instantiate()
+	_apply_shader_recursive(lance_inst, lance_mat)
+	# s88830 extends -12.18m along local -Y: rotate +90 X -> points straight along -Z (forward)!
+	lance_inst.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	lance_inst.scale = Vector3(4.2, 0.75, 4.2)
+	lance_inst.position = Vector3(0.0, 0.0, 0.2)
+	lance_pivot.add_child(lance_inst)
+	beam.add_child(lance_pivot)
+
+	# 2. Real Elden Ring Spiraling Wind Shockwave Cone (s83063.flver + s34041_a storm streak texture!)
+	var cone_mat := ShaderMaterial.new()
+	cone_mat.shader = SHADER_SERPENT_WIND
+	cone_mat.set_shader_parameter("wind_tex", TEX_WIND_STREAK)
+	cone_mat.set_shader_parameter("core_color", Color(1.0, 0.96, 0.80))
+	cone_mat.set_shader_parameter("wind_color", Color(0.90, 0.82, 0.52))
+	cone_mat.set_shader_parameter("scroll_speed", 5.5)
+	cone_mat.set_shader_parameter("intensity", 2.6)
+	cone_mat.set_shader_parameter("alpha_boost", 0.75)
+
+	var cone_pivot := Node3D.new()
+	cone_pivot.name = "WindCone"
+	var cone_inst := VFX_SERPENT_CONE.instantiate()
+	_apply_shader_recursive(cone_inst, cone_mat)
+	cone_inst.position = Vector3(1.88, 1.91, 0.0) # Center s83063 offset AABB
+	var cone_orient := Node3D.new()
+	cone_orient.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	cone_orient.scale = Vector3(1.15, 1.35, 1.15)
+	cone_orient.add_child(cone_inst)
+	cone_pivot.add_child(cone_orient)
+	beam.add_child(cone_pivot)
+
+	# 3. Traveling warm wind-lightning glow light
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.90, 0.55)
+	glow.light_energy = 5.5
+	glow.omni_range = 10.0
+	beam.add_child(glow)
 
 	var col := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
-	sphere.radius = 1.4
+	sphere.radius = 1.6
 	col.shape = sphere
 	beam.add_child(col)
 
 	get_tree().current_scene.add_child(beam)
-	beam.global_position = global_position + Vector3(0.0, 1.4, 0.0) + aim_dir * 1.4
+	beam.global_position = global_position + Vector3(0.0, 1.35, 0.0) + aim_dir * 1.1
 	beam.look_at(beam.global_position + aim_dir, Vector3.UP)
 
 func take_damage(amount: float) -> void:

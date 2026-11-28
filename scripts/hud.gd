@@ -9,6 +9,10 @@ var _joy_touch_idx: int = -1
 var _joy_center: Vector2 = Vector2(140.0, 560.0)
 var _joy_radius: float = 75.0
 
+var _player_hp_trail: ProgressBar = null
+var _boss_hp_trail: ProgressBar = null
+
+@onready var player_bars: VBoxContainer = $PlayerBars
 @onready var player_hp_bar: ProgressBar = $PlayerBars/HPBar
 @onready var player_stam_bar: ProgressBar = $PlayerBars/StaminaBar
 @onready var boss_hp_bar: ProgressBar = $BossContainer/BossHPBar
@@ -21,12 +25,27 @@ var _joy_radius: float = 75.0
 @onready var dodge_btn: Button = $TouchControls/Actions/DodgeBtn
 @onready var attack_btn: Button = $TouchControls/Actions/AttackBtn
 
+const TEX_HP_FILL: Texture2D = preload("res://assets/ui/er_hp_fill.png")
+const TEX_STAM_FILL: Texture2D = preload("res://assets/ui/er_stamina_fill.png")
+const TEX_DMG_TRAIL: Texture2D = preload("res://assets/ui/er_dmg_trail.png")
+const TEX_BAR_FRAME: Texture2D = preload("res://assets/ui/er_player_bar_frame.png")
+const TEX_GREAT_RUNE: Texture2D = preload("res://assets/ui/er_great_rune.png")
+const TEX_SLOT_FRAME: Texture2D = preload("res://assets/ui/er_slot_frame.png")
+const TEX_BANNER_BG: Texture2D = preload("res://assets/ui/er_banner_bg.png")
+
 func _ready() -> void:
 	end_overlay.visible = false
 	retry_btn.pressed.connect(_on_retry_pressed)
-	_apply_souls_bar_style(player_hp_bar, Color(0.68, 0.10, 0.10))
-	_apply_souls_bar_style(player_stam_bar, Color(0.16, 0.58, 0.24))
-	_apply_souls_bar_style(boss_hp_bar, Color(0.72, 0.09, 0.09))
+
+	# Build authentic Elden Ring HUD using extracted SB_FE / SB_FE_01 textures
+	_setup_great_rune_crest()
+	_player_hp_trail = _apply_elden_bar_style(player_hp_bar, TEX_HP_FILL, true)
+	_apply_elden_bar_style(player_stam_bar, TEX_STAM_FILL, false)
+	_boss_hp_trail = _apply_elden_bar_style(boss_hp_bar, TEX_HP_FILL, true)
+	_style_boss_label()
+	_style_action_slot_button(dodge_btn)
+	_style_action_slot_button(attack_btn)
+	_style_end_banner()
 
 	if player_path != NodePath():
 		_player = get_node_or_null(player_path)
@@ -51,27 +70,145 @@ func _ready() -> void:
 	if joy_base:
 		_joy_center = joy_base.global_position + joy_base.size * 0.5
 
-func _apply_souls_bar_style(bar: ProgressBar, fill_color: Color) -> void:
-	if not bar:
+func _process(delta: float) -> void:
+	# Smooth golden delayed damage trail drain (authentic Elden Ring feedback)
+	if _player_hp_trail and player_hp_bar:
+		_player_hp_trail.max_value = player_hp_bar.max_value
+		if _player_hp_trail.value > player_hp_bar.value:
+			_player_hp_trail.value = move_toward(_player_hp_trail.value, player_hp_bar.value, 32.0 * delta)
+		else:
+			_player_hp_trail.value = player_hp_bar.value
+	if _boss_hp_trail and boss_hp_bar:
+		_boss_hp_trail.max_value = boss_hp_bar.max_value
+		if _boss_hp_trail.value > boss_hp_bar.value:
+			_boss_hp_trail.value = move_toward(_boss_hp_trail.value, boss_hp_bar.value, 380.0 * delta)
+		else:
+			_boss_hp_trail.value = boss_hp_bar.value
+
+func _setup_great_rune_crest() -> void:
+	if not player_bars:
 		return
+	# Shift PlayerBars slightly right to frame the real golden Elden Ring Great Rune emblem at top-left
+	player_bars.offset_left = 74.0
+	player_bars.offset_right = 360.0
+	var crest := TextureRect.new()
+	crest.name = "GreatRuneCrest"
+	crest.texture = TEX_GREAT_RUNE
+	crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	crest.position = Vector2(18.0, 14.0)
+	crest.size = Vector2(52.0, 58.0)
+	crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(crest)
+
+func _apply_elden_bar_style(bar: ProgressBar, fill_tex: Texture2D, with_dmg_trail: bool) -> ProgressBar:
+	if not bar:
+		return null
 	bar.modulate = Color.WHITE
+
+	# Dark smoky backing
 	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.06, 0.04, 0.04, 0.88)
-	bg.border_width_left = 2
-	bg.border_width_top = 2
-	bg.border_width_right = 2
-	bg.border_width_bottom = 2
-	bg.border_color = Color(0.36, 0.28, 0.18, 0.95)
+	bg.bg_color = Color(0.05, 0.04, 0.04, 0.90)
+	bg.content_margin_left = 4.0
+	bg.content_margin_right = 4.0
+	bg.content_margin_top = 3.0
+	bg.content_margin_bottom = 3.0
 	bar.add_theme_stylebox_override("background", bg)
 
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = fill_color
-	fill.border_width_left = 1
-	fill.border_width_top = 1
-	fill.border_width_right = 1
-	fill.border_width_bottom = 1
-	fill.border_color = Color(0.15, 0.05, 0.05, 0.5)
+	# Real Elden Ring bar fill texture (SB_FE_01)
+	var fill := StyleBoxTexture.new()
+	fill.texture = fill_tex
+	fill.texture_margin_left = 2.0
+	fill.texture_margin_right = 2.0
+	fill.texture_margin_top = 2.0
+	fill.texture_margin_bottom = 2.0
 	bar.add_theme_stylebox_override("fill", fill)
+
+	# Optional delayed golden damage trail bar underneath fill
+	var trail: ProgressBar = null
+	if with_dmg_trail:
+		trail = ProgressBar.new()
+		trail.name = "DamageTrail"
+		trail.show_percentage = false
+		trail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		trail.set_anchors_preset(Control.PRESET_FULL_RECT)
+		trail.offset_left = 3.0
+		trail.offset_right = -3.0
+		trail.offset_top = 3.0
+		trail.offset_bottom = -3.0
+		trail.max_value = bar.max_value
+		trail.value = bar.value
+		trail.show_behind_parent = true
+		var t_bg := StyleBoxEmpty.new()
+		var t_fill := StyleBoxTexture.new()
+		t_fill.texture = TEX_DMG_TRAIL
+		trail.add_theme_stylebox_override("background", t_bg)
+		trail.add_theme_stylebox_override("fill", t_fill)
+		bar.add_child(trail)
+
+	# Real Elden Ring ornate bronze-gold bar frame (SB_FE NinePatchRect overlay!)
+	var frame := NinePatchRect.new()
+	frame.name = "EldenBarFrame"
+	frame.texture = TEX_BAR_FRAME
+	frame.patch_margin_left = 14
+	frame.patch_margin_right = 14
+	frame.patch_margin_top = 6
+	frame.patch_margin_bottom = 6
+	frame.draw_center = false
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	frame.offset_left = -3.0
+	frame.offset_right = 3.0
+	frame.offset_top = -3.0
+	frame.offset_bottom = 3.0
+	bar.add_child(frame)
+	return trail
+
+func _style_boss_label() -> void:
+	if not boss_name_label:
+		return
+	boss_name_label.add_theme_color_override("font_color", Color(0.95, 0.90, 0.78, 1.0))
+	boss_name_label.add_theme_color_override("font_shadow_color", Color(0.05, 0.02, 0.01, 0.95))
+	boss_name_label.add_theme_constant_override("shadow_offset_x", 2)
+	boss_name_label.add_theme_constant_override("shadow_offset_y", 2)
+	boss_name_label.add_theme_font_size_override("font_size", 19)
+
+func _style_action_slot_button(btn: Button) -> void:
+	if not btn:
+		return
+	var normal := StyleBoxTexture.new()
+	normal.texture = TEX_SLOT_FRAME
+	normal.modulate_color = Color(0.92, 0.88, 0.82, 0.92)
+	var pressed := StyleBoxTexture.new()
+	pressed.texture = TEX_SLOT_FRAME
+	pressed.modulate_color = Color(1.0, 0.82, 0.45, 1.0)
+	var hover := StyleBoxTexture.new()
+	hover.texture = TEX_SLOT_FRAME
+	hover.modulate_color = Color(1.0, 0.95, 0.85, 0.98)
+	btn.add_theme_stylebox_override("normal", normal)
+	btn.add_theme_stylebox_override("pressed", pressed)
+	btn.add_theme_stylebox_override("hover", hover)
+	btn.add_theme_color_override("font_color", Color(0.94, 0.88, 0.74, 1.0))
+	btn.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.9))
+	btn.add_theme_constant_override("shadow_offset_x", 1)
+	btn.add_theme_constant_override("shadow_offset_y", 2)
+
+func _style_end_banner() -> void:
+	if not end_overlay:
+		return
+	var banner := TextureRect.new()
+	banner.name = "EldenEndBanner"
+	banner.texture = TEX_BANNER_BG
+	banner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	banner.stretch_mode = TextureRect.STRETCH_SCALE
+	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner.set_anchors_preset(Control.PRESET_HCENTER_WIDE)
+	banner.anchor_top = 0.5
+	banner.anchor_bottom = 0.5
+	banner.offset_top = -90.0
+	banner.offset_bottom = 90.0
+	end_overlay.add_child(banner)
+	end_overlay.move_child(banner, 0)
 
 func _input(event: InputEvent) -> void:
 	if not joy_base or not _player:
