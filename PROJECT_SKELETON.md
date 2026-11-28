@@ -90,16 +90,15 @@ dev/
    - Physical **right hand** (`+X` in Godot) is bone `L_Weapon` / `L_Hand` → holds **Serpent-Hunter** (`RightWeaponAttachment`).
    - Physical **left hand** (`-X` in Godot) is bone `R_Weapon` / `R_Hand` → holds **Crucible Shield** (`LeftWeaponAttachment`).
 2. **Weapon & Shield Rest Bases (`scripts/player.gd`)**:
-   - `WEAPON_REST_BASIS = Basis.IDENTITY` — Serpent-Hunter tip is at local `-Y` (`-1.764`), which aligns directly to world forward (`-Z`) on `L_Weapon`.
-   - `SHIELD_REST_BASIS = Basis(Vector3(1, 0, 0), -PI / 2.0)` — Crucible Shield face is `+Z`, rotated `-90°` on X to face world forward (`-Z`) on `R_Weapon`.
+   - Empirically aligned in combat guard (`L_UpperArm +18°Y,-25°Z`, `L_Forearm +32°Y` / `R_UpperArm +22°Y,+25°Z`, `R_Forearm +48°Y`) so Serpent-Hunter tip (`-Y` local) points straight forward & gently up `(0, +0.18, -0.98)` and Crucible Shield stands upright (`+Y` up) facing forward-left `(-0.22, +0.05, -0.97)`.
 3. **Pure Static Weapon Meshes**:
    - Weapons/shields attached via `BoneAttachment3D` MUST NOT contain their own `Armature`/`Skeleton3D` or dummy `Icosphere` nodes; nested `Skeleton3D` under a character skeleton corrupts Godot skinning buffers (vertex sticking).
-4. **`c0000_Armature` Local Bone Rotation Axes (Blender Pose Mode)**:
-   - Thigh forward/back stride: `±Y` (NOT `X`).
-   - Calf knee flexion backward: `-Y`.
-   - Spine forward lean: `+Y`.
-   - UpperArm / Forearm forward reach: `-Y`.
-   - Pelvis vertical bob: `-Z` in Blender (maps to `-Y` vertical in Godot).
+4. **`c0000_Armature` Local Bone Rotation Axes (Godot-Verified Ground Truth)**:
+   - Full-body vertical crouch/bob: **`RootPos.location` `-Y`** (NOT `Pelvis` — `Pelvis` only moves legs!). Full-body forward pitch: **`RootPos.rot` `-X`**.
+   - Thigh forward swing: **`-Y`** (backward: `+Y`; NEVER `X`).
+   - Calf knee flexion backward: **`+Y`** (NEVER `-Y`, which hyperextends forward!).
+   - Spine forward lean: **`-Y`**.
+   - UpperArm / Forearm forward reach & elbow bend: **`+Y`**.
 5. **Cloth Vertex Group Remapping**:
    - FromSoftware Havok cloth bones (`cloak`/`mantle`/`cape`, `skirt`/`hip`/`waist`) not present in the base skeleton must be remapped to `Spine2`, `Pelvis`, and `Spine1` before export, otherwise cape/faulds stretch behind the player.
 6. **Clean StateMachine Discipline**:

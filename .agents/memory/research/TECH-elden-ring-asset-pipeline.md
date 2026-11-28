@@ -36,15 +36,15 @@ Elden Ring assets are unpacked via `UXM Selective Unpack` (`chr/`, `parts/`, `ma
 - `R_Hand` / `R_Weapon` sits at `-X` (`-0.589`) → **Character's Physical Left Hand** → attaches **Crucible Shield** (`LeftWeaponAttachment`).
 
 ### 2. Weapon & Shield Local Axes & Rest Bases (`scripts/player.gd`)
-- **Serpent-Hunter (`serpent_hunter.glb`)**: Tip is at local `Y = -1.764`, crossguard at `Y = -0.674`, grip around `Y = 0.0`, butt/pommel at `Y = +0.453`. Because `L_Weapon`'s local `+Y` points backward (`+Z`), setting **`WEAPON_REST_BASIS = Basis.IDENTITY`** aims the spear tip (`-Y`) directly forward (`-Z`, `0.007, 0.016, -0.9998`).
-- **Crucible Shield (`crucible_shield.glb`)**: Outer shield face points along local `+Z`. On `R_Weapon`, local `+Y` points forward (`-Z`), so **`SHIELD_REST_BASIS = Basis(Vector3(1, 0, 0), -PI / 2.0)`** rotates the shield face to point straight forward (`-Z`).
+- **Serpent-Hunter (`serpent_hunter.glb`)**: Tip is at local `Y = -1.764`, crossguard at `Y = -0.674`, grip around `Y = 0.0`, butt/pommel at `Y = +0.453`. In combat guard (`L_UpperArm +18°Y,-25°Z`, `L_Forearm +32°Y`), `WEAPON_REST_BASIS` aims the tip straight forward & slightly upward `(0.00, +0.18, -0.98)`.
+- **Crucible Shield (`crucible_shield.glb`)**: Outer shield face points along local `+Z`. In combat guard (`R_UpperArm +22°Y,+25°Z`, `R_Forearm +48°Y`), `SHIELD_REST_BASIS` holds the shield upright (`up ≈ +Y`) facing forward-left `(-0.22, +0.05, -0.97)`.
 
-### 3. `c0000_Armature` Bone Rotation Axes (Blender Pose Mode)
-- `L_Thigh` / `R_Thigh`: Forward/backward swing is **`±Y`** (rotating `X` splays legs sideways).
-- `L_Calf` / `R_Calf`: Backward knee bend is **`-Y`**.
-- `Spine1`: Forward torso lean is **`+Y`**.
-- `L_UpperArm` / `R_UpperArm` & `L_Forearm` / `R_Forearm`: Forward reach / elbow bend is **`-Y`**.
-- `Pelvis.location`: Vertical drop/bob is **`-Z`** in Blender (exports to vertical `-Y` in Godot).
+### 3. `c0000_Armature` Bone Rotation Axes (Empirically Verified in Godot 4.7.2)
+- **`RootPos` (NOT `Pelvis`!):** `Master -> RootPos` splits into `Pelvis` (legs only) and `RootRotY -> RootRotXZ -> Spine` (upper body only). Vertical crouch/bob MUST animate **`RootPos.location` `-Y`** (and forward roll dive **`RootPos.rot` `-X`**).
+- **`L_Thigh` / `R_Thigh`:** Forward swing is **`-Y`**; backward swing is **`+Y`** (rotating `X` splays legs sideways).
+- **`L_Calf` / `R_Calf`:** Natural backward knee bend is **`+Y`** (NEVER `-Y`!). In walk/run cycles, knee flexion follows `cos(phase)` (bends during Passing, extends during Heel-Strike Contact).
+- **`Spine1`:** Forward torso lean is **`-Y`**.
+- **`L_UpperArm` / `R_UpperArm` & `L_Forearm` / `R_Forearm`:** Forward reach & forward elbow bend are **`+Y`** (`L_UpperArm -Z` lowers right arm to side; `R_UpperArm +Z` tucks left arm across chest).
 
 ### 4. Cloth Weight Remapping
 - Armor FBX files include Havok cloth vertex groups (`cloak`, `mantle`, `cape`, `skirt`, `hip`, `waist`) absent from the 150-bone base skeleton.

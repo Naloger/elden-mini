@@ -72,16 +72,16 @@ Every animated bone MUST have its empirical `+` / `-` world-space effect documen
 
 | Bone Name | Physical Limb / Part | Local `+X` Effect | Local `+Y` Effect | Local `+Z` Effect | Safe Range (Deg) | Primary Action Axis |
 |:---|:---|:---|:---|:---|:---|:---|
-| `Pelvis` (Loc) | Center of Mass | `±X` lateral shift | `±Y` back/forward | **`-Z` crouch / drop down** (Blender) | `Z: [-0.45m, +0.05m]` | Loc `Z` (vertical bob) |
-| `Spine1` | Upper Torso | Roll/tilt | **`+Y` lean FORWARD** / `-Y` lean back | **`±Z` torso yaw/twist** | `Y: [-10°, +40°]`, `Z: [-25°, +25°]` | **`Y`** (lean), `Z` (twist) |
-| `L_Thigh` | `<Left or Right>` Thigh | Minimal / avoid | **`+Y` swing FORWARD** / `-Y` swing BACK | `+Z` adduction/splay | `Y: [-45°, +70°]` | **`Y`** (stride) |
-| `R_Thigh` | `<Left or Right>` Thigh | Minimal / avoid | **`+Y` swing FORWARD** / `-Y` swing BACK | `-Z` adduction/splay | `Y: [-45°, +70°]` | **`Y`** (stride) |
-| `L_Calf` | `<Left or Right>` Knee/Shin | No-op / avoid | **`-Y` bend knee BACKWARD** *(never `+Y`!)* | Sideways snap (avoid) | `Y: [-95°, 0°]` | **`-Y` ONLY** |
-| `R_Calf` | `<Left or Right>` Knee/Shin | No-op / avoid | **`-Y` bend knee BACKWARD** *(never `+Y`!)* | Sideways snap (avoid) | `Y: [-95°, 0°]` | **`-Y` ONLY** |
-| `L_UpperArm` | `<Right (c0000)>` Upper Arm | Minimal twist | **`-Y` reach FORWARD** / `+Y` pull BACK | `+Z` raise outward / `-Z` tuck inward | `Y: [-90°, +45°]`, `Z: [-45°, +45°]` | **`-Y`** (forward) |
-| `L_Forearm` | `<Right (c0000)>` Elbow | Minimal | **`-Y` bend elbow FORWARD** / `0°` extend | Sideways (avoid) | `Y: [-110°, 0°]` | **`-Y`** (flexion) |
-| `R_UpperArm` | `<Left (c0000)>` Upper Arm | Minimal twist | **`-Y` reach FORWARD** / `+Y` pull BACK | `-Z` raise outward / `+Z` tuck inward | `Y: [-90°, +45°]`, `Z: [-45°, +45°]` | **`-Y`** (forward) |
-| `R_Forearm` | `<Left (c0000)>` Elbow | Minimal | **`-Y` bend elbow FORWARD** / `0°` extend | Sideways (avoid) | `Y: [-110°, 0°]` | **`-Y`** (flexion) |
+| `RootPos` (Loc) | Full-Body CoM *(both torso & legs!)* | `-Z` forward | **`-Y` crouch / drop down** (`+Y` up) | `+X` right | `Y: [-0.40m, 0.00m]` | Loc **`-Y`** (vertical bob) |
+| `Spine1` | Upper Torso | Minimal | **`-Y` lean FORWARD** / `+Y` lean back | `+Z` tilt right | `Y: [-30°, 0°]` | **`-Y`** (lean) |
+| `L_Thigh` | `<Right (c0000)>` Thigh | Minimal / avoid | **`-Y` swing FORWARD** / `+Y` swing BACK | `+Z` cross inward | `Y: [-55°, +45°]` | **`-Y`** fwd / **`+Y`** back |
+| `R_Thigh` | `<Left (c0000)>` Thigh | Minimal / avoid | **`-Y` swing FORWARD** / `+Y` swing BACK | `+Z` splay outward | `Y: [-55°, +45°]` | **`-Y`** fwd / **`+Y`** back |
+| `L_Calf` | `<Right (c0000)>` Knee/Shin | No-op / avoid | **`+Y` bend knee BACKWARD** *(never `-Y`!)* | Sideways snap (avoid) | `Y: [0°, +90°]` | **`+Y` ONLY** |
+| `R_Calf` | `<Left (c0000)>` Knee/Shin | No-op / avoid | **`+Y` bend knee BACKWARD** *(never `-Y`!)* | Sideways snap (avoid) | `Y: [0°, +90°]` | **`+Y` ONLY** |
+| `L_UpperArm` | `<Right (c0000)>` Upper Arm | Minimal twist | **`+Y` reach FORWARD** / `-Y` pull BACK | `+Z` raise outward / `-Z` tuck down | `Y: [0°, +70°]`, `Z: [-30°, 0°]` | **`+Y`** (forward) |
+| `L_Forearm` | `<Right (c0000)>` Elbow | No-op | **`+Y` bend elbow FORWARD** / `0°` extend | Sideways (avoid) | `Y: [0°, +90°]` | **`+Y`** (flexion) |
+| `R_UpperArm` | `<Left (c0000)>` Upper Arm | Minimal twist | **`+Y` reach FORWARD** / `-Y` pull BACK | `+Z` tuck to chest / `-Z` raise out | `Y: [0°, +60°]`, `Z: [0°, +30°]` | **`+Y`** (forward) |
+| `R_Forearm` | `<Left (c0000)>` Elbow | No-op | **`+Y` bend elbow FORWARD** / `0°` extend | Sideways (avoid) | `Y: [0°, +90°]` | **`+Y`** (flexion) |
 
 *(Replace or extend rows for non-humanoid rigs such as Rykard `c4710`: `Body2_04..01`, `Body1_04..01`, `Head21`, `Jaw21`, `R UpperArmSub`, `Ctrl_R_Sword1`.)*
 

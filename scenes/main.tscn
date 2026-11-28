@@ -143,6 +143,7 @@ visible = false
 
 [node name="Embers" type="GPUParticles3D" parent="Arena" unique_id=1918659290]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+material_override = SubResource("Mat_ember")
 amount = 90
 lifetime = 4.5
 process_material = SubResource("EmberProcess")

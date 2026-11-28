@@ -105,6 +105,7 @@ func _setup_real_animations() -> void:
 	if parent is Node3D:
 		(parent as Node3D).transform = Transform3D.IDENTITY
 	_anim_player = AnimationPlayer.new()
+	_anim_player.name = "BossAnimPlayer"
 	parent.add_child(_anim_player)
 	var lib := AnimationLibrary.new()
 	var clip_map := {
@@ -436,6 +437,13 @@ func _physics_process(delta: float) -> void:
 			_face_player(delta, 2.2)
 			if _state_timer <= 0.0:
 				_set_state(State.IDLE, 0.95 if phase == 1 else 0.55)
+
+	# Keep boss inside the volcanic arena so repeated lunges never push him into the lava ring
+	var boss_flat := Vector2(global_position.x, global_position.z)
+	if boss_flat.length() > 34.0:
+		boss_flat = boss_flat.normalized() * 34.0
+		global_position.x = boss_flat.x
+		global_position.z = boss_flat.y
 
 func _set_state(new_state: State, duration: float) -> void:
 	state = new_state

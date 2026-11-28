@@ -12,7 +12,7 @@ enum State {
 	ATTACK
 }
 
-@export var move_speed: float = 7.0
+@export var move_speed: float = 7.5
 @export var run_speed: float = 11.5
 @export var dodge_speed: float = 18.0
 @export var dodge_duration: float = 0.45
@@ -37,15 +37,27 @@ var _dead: bool = false
 var _boss: Node3D = null
 var _anim_players: Array[AnimationPlayer] = []
 var _current_anim: String = ""
+var _beam_pending: bool = false
+var _beam_timer: float = 0.0
+var _pending_aim_dir: Vector3 = Vector3.FORWARD
 
 @onready var visual: Node3D = $Visual
 @onready var weapon_pivot: Node3D = $Visual/WeaponPivot
 @onready var shield_pivot: Node3D = $Visual/ShieldPivot
 
 const BEAM_SCRIPT := preload("res://scripts/serpent_beam.gd")
-# Weapon points along -Z when identity, shield faces along -Z when rotated -90 deg on X
-const WEAPON_REST_BASIS := Basis.IDENTITY
-const SHIELD_REST_BASIS := Basis(Vector3(1, 0, 0), -PI / 2.0)
+# Empirically aligned in c0000 combat guard so Serpent-Hunter tip (-Y) aims forward & gently upward (0, +0.18, -0.98)
+const WEAPON_REST_BASIS := Basis(
+	Vector3(0.156938, 0.338365, -0.927836),
+	Vector3(-0.584929, 0.788821, 0.188731),
+	Vector3(0.795757, 0.513099, 0.321715)
+)
+# Empirically aligned in c0000 combat guard so Crucible Shield stands upright (+Y up) facing forward-left (-0.22, +0.05, -0.97)
+const SHIELD_REST_BASIS := Basis(
+	Vector3(-0.186361, -0.467113, -0.864335),
+	Vector3(-0.472736, 0.813845, -0.337900),
+	Vector3(0.861272, 0.345631, -0.372490)
+)
 
 func _ready() -> void:
 	add_to_group("player")
@@ -81,7 +93,7 @@ func _attach_equipment_to_hands() -> void:
 		ba_r.bone_name = right_hand_bone
 		sk.add_child(ba_r)
 		weapon_pivot.reparent(ba_r, false)
-		weapon_pivot.transform = Transform3D(WEAPON_REST_BASIS, Vector3.ZERO)
+		weapon_pivot.transform = Transform3D(WEAPON_REST_BASIS.orthonormalized(), Vector3.ZERO)
 
 	var left_hand_bone := "R_Weapon" if sk.find_bone("R_Weapon") != -1 else "R_Hand"
 	if sk.find_bone(left_hand_bone) != -1 and shield_pivot:
@@ -90,7 +102,7 @@ func _attach_equipment_to_hands() -> void:
 		ba_l.bone_name = left_hand_bone
 		sk.add_child(ba_l)
 		shield_pivot.reparent(ba_l, false)
-		shield_pivot.transform = Transform3D(SHIELD_REST_BASIS, Vector3.ZERO)
+		shield_pivot.transform = Transform3D(SHIELD_REST_BASIS.orthonormalized(), Vector3.ZERO)
 
 func _find_skeleton(n: Node) -> Skeleton3D:
 	if n is Skeleton3D:
@@ -121,7 +133,7 @@ func change_state(new_state: State, force: bool = false) -> void:
 			visual.rotation.x = 0.0
 			visual.position.y = 0.0
 		State.ATTACK:
-			pass
+			_beam_pending = false
 
 	current_state = new_state
 
@@ -186,6 +198,11 @@ func _physics_process(delta: float) -> void:
 
 		State.ATTACK:
 			_state_timer -= delta
+			if _beam_pending:
+				_beam_timer -= delta
+				if _beam_timer <= 0.0:
+					_beam_pending = false
+					_spawn_serpent_beam(_pending_aim_dir)
 			velocity.x = move_toward(velocity.x, 0.0, 35.0 * delta)
 			velocity.z = move_toward(velocity.z, 0.0, 35.0 * delta)
 			if _state_timer <= 0.0:
@@ -209,7 +226,7 @@ func _physics_process(delta: float) -> void:
 					move_dir = Vector3(input_dir.x, 0.0, input_dir.y).normalized()
 
 			if move_dir.length() > 0.05:
-				var is_running := input_dir.length() > 0.7 or Input.is_key_pressed(KEY_SHIFT)
+				var is_running := _is_sprint_requested()
 				var cur_speed := run_speed if is_running else move_speed
 				velocity.x = move_dir.x * cur_speed
 				velocity.z = move_dir.z * cur_speed
@@ -244,12 +261,13 @@ func _physics_process(delta: float) -> void:
 		global_position.x = flat_pos.x
 		global_position.z = flat_pos.y
 
+func _is_sprint_requested() -> bool:
+	return Input.is_key_pressed(KEY_SHIFT) or touch_move_vec.length() > 0.72
+
 func _transition_after_action() -> void:
 	var input_dir := _get_move_input()
-	if input_dir.length() > 0.7 or Input.is_key_pressed(KEY_SHIFT):
-		change_state(State.RUN, true)
-	elif input_dir.length() > 0.05:
-		change_state(State.WALK, true)
+	if input_dir.length() > 0.05:
+		change_state(State.RUN if _is_sprint_requested() else State.WALK, true)
 	else:
 		change_state(State.IDLE, true)
 
@@ -287,9 +305,13 @@ func trigger_dodge() -> void:
 		var right := cam.global_transform.basis.x
 		right.y = 0.0
 		_dodge_dir = (right.normalized() * input_dir.x + forward.normalized() * (-input_dir.y)).normalized()
+	elif input_dir.length() > 0.1:
+		_dodge_dir = Vector3(input_dir.x, 0.0, input_dir.y).normalized()
 	else:
 		_dodge_dir = -visual.global_transform.basis.z.normalized()
 
+	# Face the roll direction so the knight always rolls forward cleanly
+	visual.rotation.y = atan2(-_dodge_dir.x, -_dodge_dir.z)
 	change_state(State.ROLL, true)
 
 func trigger_attack() -> void:
@@ -309,8 +331,10 @@ func trigger_attack() -> void:
 			if flat_dir.length() > 0.05:
 				visual.rotation.y = atan2(-flat_dir.x, -flat_dir.z)
 
+	_pending_aim_dir = aim_dir
+	_beam_pending = true
+	_beam_timer = 0.16 # Sync beam release with thrust drive (~F05)
 	change_state(State.ATTACK, true)
-	_spawn_serpent_beam(aim_dir)
 
 func _spawn_serpent_beam(aim_dir: Vector3) -> void:
 	var beam := Area3D.new()
@@ -347,5 +371,6 @@ func take_damage(amount: float) -> void:
 	emit_signal("hp_changed", hp, max_hp)
 	if hp <= 0.0:
 		_dead = true
+		_beam_pending = false
 		visible = false
 		emit_signal("died")
