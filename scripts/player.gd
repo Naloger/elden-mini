@@ -10,17 +10,24 @@ enum State {
 	RUN,
 	SPRINT,
 	ROLL,
-	ATTACK
+	ATTACK,
+	SPECIAL_ATTACK
 }
 
 # Tuned 1:1 from real Elden Ring c0000 Havok root motion (measured from a000_020000 / 020100 / 020210 / 027100):
 @export var walk_speed: float = 1.9         # a000_020000 native = 1.88 m/s (Alt+WASD or light stick < 0.45)
 @export var move_speed: float = 5.0         # a000_020100 native = 5.01 m/s (default Elden Ring jog/run)
-@export var sprint_speed: float = 7.6       # a000_020210 native = 7.56 m/s (Shift+WASD or full stick > 0.85)
+@export var sprint_speed: float = 7.6       # a000_020210 native = 7.56 m/s (Shift+WASD or holding RUN button)
 @export var dodge_duration: float = 0.72    # a000_027100 native 1.0x cancel window (0.43s i-frames, 4.34m total distance)
 @export var dodge_stamina_cost: float = 25.0
 @export var sprint_stamina_per_sec: float = 12.0
-@export var attack_stamina_cost: float = 20.0
+@export var attack_stamina_cost: float = 16.0
+@export var special_stamina_cost: float = 35.0
+@export var melee_attack_range: float = 8.5  # Close-range Great Spear R1 reach (requires getting right up to Rykard!)
+@export var melee_attack_damage: float = 75.0
+@export var special_lance_range: float = 34.0 # Colossal spear-attached Great-Serpent Hunt wind-lance reach!
+@export var special_hit1_damage: float = 70.0
+@export var special_hit2_damage: float = 160.0
 @export var max_hp: float = 100.0
 @export var max_stamina: float = 100.0
 @export var arena_radius: float = 20.5
@@ -34,6 +41,7 @@ var touch_sprint_held: bool = false
 
 var _state_timer: float = 0.0
 var _roll_elapsed: float = 0.0
+var _attack_elapsed: float = 0.0
 var _attack_cooldown: float = 0.0
 var _stamina_regen_delay: float = 0.0
 var _dodge_dir: Vector3 = Vector3.FORWARD
@@ -42,20 +50,18 @@ var _dead: bool = false
 var _boss: Node3D = null
 var _anim_players: Array[AnimationPlayer] = []
 var _current_anim: String = ""
-var _beam_pending: bool = false
-var _beam_timer: float = 0.0
-var _pending_aim_dir: Vector3 = Vector3.FORWARD
+
+var _melee_hit_done: bool = false
+var _special_lance_spawned: bool = false
+var _special_hit1_done: bool = false
+var _special_hit2_done: bool = false
+var _active_spear_lance: Node3D = null
 
 @onready var visual: Node3D = $Visual
 @onready var weapon_pivot: Node3D = $Visual/WeaponPivot
 @onready var shield_pivot: Node3D = $Visual/ShieldPivot
 
-const BEAM_SCRIPT := preload("res://scripts/serpent_beam.gd")
-const VFX_SERPENT_LANCE: PackedScene = preload("res://assets/vfx/serpent_hunter_lance.glb")
-const VFX_SERPENT_CONE: PackedScene = preload("res://assets/vfx/serpent_hunter_cone.glb")
-const SHADER_SERPENT_WIND: Shader = preload("res://shaders/serpent_wind_blade.gdshader")
-const TEX_WIND_SWIRL: Texture2D = preload("res://assets/vfx/s34060_a.png")
-const TEX_WIND_STREAK: Texture2D = preload("res://assets/vfx/s34041_a.png")
+const LANCE_SCRIPT := preload("res://scripts/serpent_beam.gd")
 # Empirically aligned on true anatomical R_Weapon (+X Right Hand) in real Elden Ring c0000 idle (a000_000000)
 # serpent_hunter.glb local +Z is blade tip (+1.76m), aimed forward & gently upward (+0.06, +0.28, -0.96)
 const WEAPON_REST_BASIS := Basis(
@@ -87,7 +93,7 @@ func _setup_player_real_anims() -> void:
 	var ap := _find_ap(visual)
 	if not ap:
 		return
-	for cname in ["idle", "walk", "run", "sprint", "roll", "attack"]:
+	for cname in ["idle", "walk", "run", "sprint", "roll", "attack", "special_attack"]:
 		if ap.has_animation(cname):
 			var anim := ap.get_animation(cname)
 			anim.loop_mode = Animation.LOOP_LINEAR if cname in ["idle", "walk", "run", "sprint"] else Animation.LOOP_NONE
@@ -134,6 +140,11 @@ func _find_ap(n: Node) -> AnimationPlayer:
 			return res
 	return null
 
+func _clear_spear_lance() -> void:
+	if _active_spear_lance and is_instance_valid(_active_spear_lance):
+		_active_spear_lance.queue_free()
+	_active_spear_lance = null
+
 func change_state(new_state: State, force: bool = false) -> void:
 	if not force and current_state == new_state:
 		return
@@ -144,12 +155,12 @@ func change_state(new_state: State, force: bool = false) -> void:
 			_invulnerable = false
 			visual.rotation.x = 0.0
 			visual.position.y = 0.0
-		State.ATTACK:
-			_beam_pending = false
+		State.SPECIAL_ATTACK:
+			_clear_spear_lance()
 
 	current_state = new_state
 
-	# State Enter Logic (all real Elden Ring c0000 animations at native 1.0x speed!)
+	# State Enter Logic (all real Elden Ring c0000 animations!)
 	match current_state:
 		State.IDLE:
 			_play_player_anim("idle", false, 1.0)
@@ -165,9 +176,22 @@ func change_state(new_state: State, force: bool = false) -> void:
 			_state_timer = dodge_duration
 			_play_player_anim("roll", true, 1.0)
 		State.ATTACK:
-			_state_timer = 1.15
-			_attack_cooldown = 1.20
-			_play_player_anim("attack", true, 1.15)
+			_attack_elapsed = 0.0
+			_melee_hit_done = false
+			_state_timer = 0.92
+			_attack_cooldown = 0.95
+			_play_player_anim("attack", true, 1.20)
+		State.SPECIAL_ATTACK:
+			_attack_elapsed = 0.0
+			_special_lance_spawned = false
+			_special_hit1_done = false
+			_special_hit2_done = false
+			_state_timer = 3.00 # Real a788_040000 Great-Serpent Hunt cancel window (3.43s / 1.15x)
+			_attack_cooldown = 3.05
+			var clip_name := "special_attack"
+			if _anim_players.is_empty() or not _anim_players[0].has_animation(clip_name):
+				clip_name = "attack"
+			_play_player_anim(clip_name, true, 1.15)
 
 func _play_player_anim(cname: String, force_restart: bool = false, speed_scale: float = 1.0) -> void:
 	if not force_restart and _current_anim == cname:
@@ -188,8 +212,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		trigger_dodge()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_J:
 		trigger_attack()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_K:
+		trigger_special_attack()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		trigger_attack()
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		trigger_special_attack()
 
 func _physics_process(delta: float) -> void:
 	if _dead:
@@ -216,12 +244,29 @@ func _physics_process(delta: float) -> void:
 				_transition_after_action()
 
 		State.ATTACK:
+			# Close-range Great Spear 1H R1 thrust (a037_030000 @ 1.20x): TAE InvokeAttackBehavior 0.60s / 1.20 = 0.50s
+			_attack_elapsed += delta
 			_state_timer -= delta
-			if _beam_pending:
-				_beam_timer -= delta
-				if _beam_timer <= 0.0:
-					_beam_pending = false
-					_spawn_serpent_beam(_pending_aim_dir)
+			if not _melee_hit_done and _attack_elapsed >= 0.48:
+				_melee_hit_done = true
+				_check_melee_spear_hit()
+			velocity.x = move_toward(velocity.x, 0.0, 35.0 * delta)
+			velocity.z = move_toward(velocity.z, 0.0, 35.0 * delta)
+			if _state_timer <= 0.0:
+				_transition_after_action()
+
+		State.SPECIAL_ATTACK:
+			# Real Elden Ring Great-Serpent Hunt (a788_040000 @ 1.15x, SwordArt 1188):
+			#   FFX 450651/450650: spear-attached wind-lance forms at 0.29s (raw 0.33s), erupts at 1.59s (raw 1.83s), fades by 2.84s!
+			#   TAE Hitbox 5900/5950: colossal forward plunge at 2.20s (raw 2.53s -> 2.77s) — ZERO flying projectiles!
+			_attack_elapsed += delta
+			_state_timer -= delta
+			if not _special_lance_spawned and _attack_elapsed >= 0.29:
+				_special_lance_spawned = true
+				spawn_spear_lance()
+			if not _special_hit1_done and _attack_elapsed >= 2.20:
+				_special_hit1_done = true
+				_check_special_lance_hit(special_hit1_damage + special_hit2_damage, 0.42)
 			velocity.x = move_toward(velocity.x, 0.0, 35.0 * delta)
 			velocity.z = move_toward(velocity.z, 0.0, 35.0 * delta)
 			if _state_timer <= 0.0:
@@ -340,6 +385,14 @@ func _get_move_input() -> Vector2:
 		combined = combined.normalized()
 	return combined
 
+func _face_boss_snap() -> void:
+	if _boss and is_instance_valid(_boss):
+		var flat := _boss.global_position - global_position
+		flat.y = 0.0
+		if flat.length() > 0.05:
+			var fdir := flat.normalized()
+			visual.rotation.y = atan2(-fdir.x, -fdir.z)
+
 func trigger_dodge() -> void:
 	if _dead or current_state == State.ROLL or stamina < dodge_stamina_cost:
 		return
@@ -365,96 +418,72 @@ func trigger_dodge() -> void:
 	change_state(State.ROLL, true)
 
 func trigger_attack() -> void:
-	if _dead or current_state == State.ROLL or current_state == State.ATTACK or _attack_cooldown > 0.0 or stamina < attack_stamina_cost:
+	# Standard Close-Range Great Spear R1 Thrust (requires getting close to Rykard!)
+	if _dead or current_state in [State.ROLL, State.ATTACK, State.SPECIAL_ATTACK] or _attack_cooldown > 0.0 or stamina < attack_stamina_cost:
 		return
 	stamina -= attack_stamina_cost
-	_stamina_regen_delay = 0.65
+	_stamina_regen_delay = 0.55
 	emit_signal("stamina_changed", stamina, max_stamina)
-
-	# Face boss on Serpent-Hunter strike
-	var aim_dir := -visual.global_transform.basis.z.normalized()
-	if _boss and is_instance_valid(_boss):
-		var to_boss := (_boss.global_position + Vector3(0.0, 2.2, 0.0) - (global_position + Vector3(0.0, 1.4, 0.0)))
-		if to_boss.length() > 0.1:
-			aim_dir = to_boss.normalized()
-			var flat_dir := Vector3(aim_dir.x, 0.0, aim_dir.z).normalized()
-			if flat_dir.length() > 0.05:
-				visual.rotation.y = atan2(-flat_dir.x, -flat_dir.z)
-
-	_pending_aim_dir = aim_dir
-	_beam_pending = true
-	_beam_timer = 0.52 # Sync beam release to exact a037_030000 TAE InvokeAttackBehavior start (0.600s / 1.15x)
+	_face_boss_snap()
 	change_state(State.ATTACK, true)
 
-func _apply_shader_recursive(n: Node, mat: Material) -> void:
-	if n is MeshInstance3D:
-		(n as MeshInstance3D).material_override = mat
-	for c in n.get_children():
-		_apply_shader_recursive(c, mat)
+func trigger_special_attack() -> void:
+	# Great-Serpent Hunt Ash of War (a789_040000): colossal wind-lance attached to the spear!
+	if _dead or current_state in [State.ROLL, State.ATTACK, State.SPECIAL_ATTACK] or _attack_cooldown > 0.0 or stamina < special_stamina_cost:
+		return
+	stamina -= special_stamina_cost
+	_stamina_regen_delay = 0.85
+	emit_signal("stamina_changed", stamina, max_stamina)
+	_face_boss_snap()
+	change_state(State.SPECIAL_ATTACK, true)
 
-func _spawn_serpent_beam(aim_dir: Vector3) -> void:
-	var beam := Area3D.new()
-	beam.set_script(BEAM_SCRIPT)
-	beam.direction = aim_dir
+func spawn_spear_lance() -> Node3D:
+	_clear_spear_lance()
+	if not weapon_pivot:
+		return null
+	var lance := Node3D.new()
+	lance.name = "GreatSerpentHuntLance"
+	lance.set_script(LANCE_SCRIPT)
+	weapon_pivot.add_child(lance)
+	_active_spear_lance = lance
+	return lance
 
-	# 1. Real Elden Ring Serpent-Hunter Spectral Wind-Lance (s88830.flver, extends along local -Y -> rotate +90 X to align -Z!)
-	var lance_mat := ShaderMaterial.new()
-	lance_mat.shader = SHADER_SERPENT_WIND
-	lance_mat.set_shader_parameter("wind_tex", TEX_WIND_SWIRL)
-	lance_mat.set_shader_parameter("core_color", Color(1.0, 0.98, 0.84))
-	lance_mat.set_shader_parameter("wind_color", Color(0.96, 0.85, 0.45))
-	lance_mat.set_shader_parameter("scroll_speed", 4.2)
-	lance_mat.set_shader_parameter("intensity", 3.4)
+func _check_melee_spear_hit() -> void:
+	if not _boss or not is_instance_valid(_boss):
+		return
+	var to_boss := _boss.global_position - global_position
+	to_boss.y = 0.0
+	var dist := to_boss.length()
+	if dist > melee_attack_range:
+		return
+	var fwd := -visual.global_transform.basis.z
+	fwd.y = 0.0
+	if dist > 0.1 and fwd.normalized().dot(to_boss.normalized()) < 0.20:
+		return
+	if _boss.has_method("take_damage"):
+		_boss.take_damage(melee_attack_damage)
+	_add_camera_shake(0.14)
 
-	var lance_pivot := Node3D.new()
-	lance_pivot.name = "SpectralLance"
-	var lance_inst := VFX_SERPENT_LANCE.instantiate()
-	_apply_shader_recursive(lance_inst, lance_mat)
-	# s88830 extends -12.18m along local -Y: rotate +90 X -> points straight along -Z (forward)!
-	lance_inst.rotation_degrees = Vector3(90.0, 0.0, 0.0)
-	lance_inst.scale = Vector3(4.2, 0.75, 4.2)
-	lance_inst.position = Vector3(0.0, 0.0, 0.2)
-	lance_pivot.add_child(lance_inst)
-	beam.add_child(lance_pivot)
+func _check_special_lance_hit(dmg: float, shake: float) -> void:
+	if not _boss or not is_instance_valid(_boss):
+		return
+	var to_boss := _boss.global_position - global_position
+	to_boss.y = 0.0
+	var dist := to_boss.length()
+	if dist > special_lance_range:
+		return
+	var fwd := -visual.global_transform.basis.z
+	fwd.y = 0.0
+	if dist > 0.1 and fwd.normalized().dot(to_boss.normalized()) < 0.55:
+		return
+	if _boss.has_method("take_damage"):
+		_boss.take_damage(dmg)
+	_add_camera_shake(shake)
 
-	# 2. Real Elden Ring Spiraling Wind Shockwave Cone (s83063.flver + s34041_a storm streak texture!)
-	var cone_mat := ShaderMaterial.new()
-	cone_mat.shader = SHADER_SERPENT_WIND
-	cone_mat.set_shader_parameter("wind_tex", TEX_WIND_STREAK)
-	cone_mat.set_shader_parameter("core_color", Color(1.0, 0.96, 0.80))
-	cone_mat.set_shader_parameter("wind_color", Color(0.90, 0.82, 0.52))
-	cone_mat.set_shader_parameter("scroll_speed", 5.5)
-	cone_mat.set_shader_parameter("intensity", 2.6)
-	cone_mat.set_shader_parameter("alpha_boost", 0.75)
-
-	var cone_pivot := Node3D.new()
-	cone_pivot.name = "WindCone"
-	var cone_inst := VFX_SERPENT_CONE.instantiate()
-	_apply_shader_recursive(cone_inst, cone_mat)
-	cone_inst.position = Vector3(1.88, 1.91, 0.0) # Center s83063 offset AABB
-	var cone_orient := Node3D.new()
-	cone_orient.rotation_degrees = Vector3(90.0, 0.0, 0.0)
-	cone_orient.scale = Vector3(1.15, 1.35, 1.15)
-	cone_orient.add_child(cone_inst)
-	cone_pivot.add_child(cone_orient)
-	beam.add_child(cone_pivot)
-
-	# 3. Traveling warm wind-lightning glow light
-	var glow := OmniLight3D.new()
-	glow.light_color = Color(1.0, 0.90, 0.55)
-	glow.light_energy = 5.5
-	glow.omni_range = 10.0
-	beam.add_child(glow)
-
-	var col := CollisionShape3D.new()
-	var sphere := SphereShape3D.new()
-	sphere.radius = 1.6
-	col.shape = sphere
-	beam.add_child(col)
-
-	get_tree().current_scene.add_child(beam)
-	beam.global_position = global_position + Vector3(0.0, 1.35, 0.0) + aim_dir * 1.1
-	beam.look_at(beam.global_position + aim_dir, Vector3.UP)
+func _add_camera_shake(amount: float) -> void:
+	var cam := get_tree().get_first_node_in_group("boss_camera")
+	if cam and cam.has_method("add_shake"):
+		cam.add_shake(amount)
 
 func take_damage(amount: float) -> void:
 	if _dead or _invulnerable:
@@ -463,6 +492,6 @@ func take_damage(amount: float) -> void:
 	emit_signal("hp_changed", hp, max_hp)
 	if hp <= 0.0:
 		_dead = true
-		_beam_pending = false
+		_clear_spear_lance()
 		visible = false
 		emit_signal("died")

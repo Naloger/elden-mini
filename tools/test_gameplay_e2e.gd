@@ -89,17 +89,41 @@ func _init() -> void:
 	var roll_dist: float = roll_start.distance_to(player.global_position)
 	_assert("Roll finishes back in IDLE & matches real Elden Ring ~4.34m distance", player.current_state == player.State.IDLE and roll_dist >= 3.6 and roll_dist <= 4.9, "state=%d dist=%.2fm" % [player.current_state, roll_dist])
 
-	# 5. Test ATTACK (TAE a037_030000: beam spawns @ 0.52s and damages Rykard!)
+	# 5a. Test Standard Close-Range Melee ATTACK (whiffs at far range, hits at close range!)
 	player.stamina = 100.0
-	player.global_position = Vector3(0.0, 0.0, -8.0) # In clear range of Rykard at (0, 0, -24)
+	player.global_position = Vector3(0.0, 0.0, 0.0) # 20m away from Rykard -> too far for melee!
 	boss.global_position = Vector3(0.0, 0.0, -20.0)
-	var boss_hp_before: float = boss.hp
+	var boss_hp_far: float = boss.hp
 	player.trigger_attack()
-	_assert("trigger_attack() enters State.ATTACK & spends 20 stamina", player.current_state == player.State.ATTACK and absf(player.stamina - 80.0) < 0.1)
+	_assert("trigger_attack() enters State.ATTACK & spends 16 stamina", player.current_state == player.State.ATTACK and absf(player.stamina - 84.0) < 0.1)
+	await _step_physics(60) # 1.0s
+	_assert("Standard melee attack whiffs from far range (20m > 8.5m)", absf(boss.hp - boss_hp_far) < 0.01, "boss_hp=%.1f" % boss.hp)
 
-	# Step 1.1s (66 ticks) so beam spawns at 0.52s and flies into Rykard
-	await _step_physics(66)
-	_assert("Serpent-Hunter beam hits Rykard & lowers Boss HP", boss.hp < boss_hp_before, "boss_hp=%.1f -> %.1f" % [boss_hp_before, boss.hp])
+	# Close in to 6.5m and land standard melee thrust!
+	player.stamina = 100.0
+	player._attack_cooldown = 0.0
+	player.global_position = Vector3(0.0, 0.0, -13.5) # 6.5m from Rykard
+	var boss_hp_close: float = boss.hp
+	player.trigger_attack()
+	await _step_physics(60)
+	_assert("Standard melee attack hits Rykard at close range (6.5m)", boss.hp < boss_hp_close - 50.0, "boss_hp=%.1f -> %.1f" % [boss_hp_close, boss.hp])
+
+	# 5b. Test Special Great-Serpent Hunt (a789_040000): spear-attached colossal wind-lance (NOT flying projectile!)
+	player.stamina = 100.0
+	player._attack_cooldown = 0.0
+	player.global_position = Vector3(0.0, 0.0, 2.0) # 22m from Rykard!
+	var boss_hp_spec: float = boss.hp
+	player.trigger_special_attack()
+	_assert("trigger_special_attack() enters State.SPECIAL_ATTACK & spends 35 stamina", player.current_state == player.State.SPECIAL_ATTACK and absf(player.stamina - 65.0) < 0.1)
+
+	# Step 0.50s (30 ticks): lance forms directly as a child of WeaponPivot (NOT a detached projectile in Main!)
+	await _step_physics(30)
+	var attached_lance: Node = player.weapon_pivot.get_node_or_null("GreatSerpentHuntLance")
+	_assert("Great-Serpent Hunt wind-lance attaches to spear (WeaponPivot), not flying projectile", attached_lance != null and attached_lance.get_parent() == player.weapon_pivot)
+
+	# Finish full Great-Serpent Hunt a788_040000 @ 1.15x (165 more ticks = ~2.75s -> total ~3.25s > 3.00s)
+	await _step_physics(165)
+	_assert("Great-Serpent Hunt lance hits Rykard from 22m & dissipates off spear", boss.hp <= boss_hp_spec - 200.0 and player.weapon_pivot.get_node_or_null("GreatSerpentHuntLance") == null and player.current_state == player.State.IDLE, "boss_hp=%.1f -> %.1f state=%d" % [boss_hp_spec, boss.hp, player.current_state])
 
 	# 6. Test Boss Phase 2 Transition & HUD BossName update
 	boss.take_damage(boss.max_hp * 0.50)

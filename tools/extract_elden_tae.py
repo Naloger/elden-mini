@@ -191,18 +191,20 @@ def main():
     base = r"C:\CalismaAlani\SoulsTools\extracted_rykard\anims"
     c0000_a00 = os.path.join(base, r"c0000-anibnd-dcx-wanibnd\INTERROOT_win64\chr\c0000\tae\a00.tae")
     c0000_a37 = os.path.join(base, r"c0000-anibnd-dcx-wanibnd\INTERROOT_win64\chr\c0000\tae\a37.tae")
+    c0000_a788 = os.path.join(base, r"c0000-anibnd-dcx-wanibnd\INTERROOT_win64\chr\c0000\tae\a788.tae")
     c4710_tae = os.path.join(base, r"c4710-anibnd-dcx-wanibnd\INTERROOT_win64\chr\c4710\tae\c4710.tae")
 
     out = {
         "source": "Unpacked Elden Ring PC TAE3 (v0x1000D)",
         "player_c0000_a00": parse_tae3(c0000_a00, {0, 20000, 20100, 20210, 27100, 27110}),
         "player_c0000_a37_greatspear": parse_tae3(c0000_a37, {30000, 30010}),
+        "player_c0000_a788_great_serpent_hunt": parse_tae3(c0000_a788, {40000, 40010}),
         "boss_c4710_rykard": parse_tae3(c4710_tae, {20, 3000, 3001, 3002, 3003, 3004, 3005, 3010}),
     }
 
     # Add compact human/AI-readable summary section
     summary = {}
-    for group_key in ("player_c0000_a00", "player_c0000_a37_greatspear", "boss_c4710_rykard"):
+    for group_key in ("player_c0000_a00", "player_c0000_a37_greatspear", "player_c0000_a788_great_serpent_hunt", "boss_c4710_rykard"):
         summary[group_key] = {}
         for aid, adata in out[group_key]["animations"].items():
             summary[group_key][aid] = summarize_anim(adata)

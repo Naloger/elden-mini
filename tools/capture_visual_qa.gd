@@ -26,6 +26,8 @@ func _vec3(arr: Array, fallback: Vector3 = Vector3.ZERO) -> Vector3:
 	return fallback
 
 func _clear_temp_vfx() -> void:
+	if _player and _player.has_method("_clear_spear_lance"):
+		_player._clear_spear_lance()
 	for c in _main.get_children():
 		if c is Area3D:
 			c.queue_free()
@@ -57,13 +59,27 @@ func _reset_scene_state() -> void:
 			_hud._boss_hp_trail.max_value = 1800.0
 			_hud._boss_hp_trail.value = 1800.0
 
+func _spawn_frozen_spear_lance(elapsed: float) -> void:
+	var lance: Node3D = _player.spawn_spear_lance()
+	if lance:
+		lance.set_physics_process(false)
+		lance.set_lance_progress(elapsed)
+		# Freeze shader UV scroll for 100% deterministic pixel diffing
+		if lance._lance_mat:
+			lance._lance_mat.set_shader_parameter("scroll_speed", 0.0)
+		if lance._cone_mat:
+			lance._cone_mat.set_shader_parameter("scroll_speed", 0.0)
+
 func _apply_vfx_preset(preset: String) -> void:
 	match preset:
-		"serpent_lance":
-			_player._spawn_serpent_beam(Vector3(0.0, 0.04, -1.0).normalized())
-			for c in _main.get_children():
-				if c is Area3D:
-					c.set_physics_process(false)
+		"serpent_lance_charge":
+			_spawn_frozen_spear_lance(0.90)
+		"serpent_lance_surge":
+			_spawn_frozen_spear_lance(1.55)
+		"serpent_lance_peak", "serpent_lance":
+			_spawn_frozen_spear_lance(1.98)
+		"serpent_lance_fade":
+			_spawn_frozen_spear_lance(2.40)
 		"rykard_shockwave":
 			_boss._lunge_dir = Vector3(0.0, 0.0, 1.0)
 			_boss._spawn_shockwave()
@@ -235,6 +251,8 @@ func _init() -> void:
 			_reset_scene_state()
 			await process_frame
 
+			if f.has("player_pos"):
+				_player.global_position = _vec3(f["player_pos"], _default_player_pos)
 			if f.has("boss_pos"):
 				_boss.global_position = _vec3(f["boss_pos"], _default_boss_pos)
 

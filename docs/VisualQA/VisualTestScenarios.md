@@ -22,18 +22,19 @@ powershell -ExecutionPolicy Bypass -File tools/run_all_qa.ps1 -UpdateBaseline
 
 ---
 
-## Senaryo Kataloğu (8 Senaryo / 32 İnceleme Karesi)
+## Senaryo Kataloğu (9 Senaryo / 38 İnceleme Karesi)
 
 | ID | Düzen | Kare Sayısı | Neyi Doğrular? |
 |:---|:---|:---|:---|
-| `01_arena_gameplay` | `1x1` | 1 | Genel oynanış kamerası, gerçek Elden Ring HUD (Great Rune, HP/Stamina/Boss barları, `RUN`/`DODGE`/`SERPENT HUNTER` çakışmasız), volkanik skybox ve zincirler |
+| `01_arena_gameplay` | `1x1` | 1 | Genel oynanış kamerası, gerçek Elden Ring HUD (Great Rune, HP/Stamina/Boss barları, 2×2 `RUN`/`SERPENT HUNT`/`DODGE`/`ATTACK` çakışmasız), yerden yükselmiş Rykard, volkanik skybox |
 | `02_sky_cavern_wide` | `1x1` | 1 | Volkanik kaldera skybox bulut/ufuk parlaması, sisin gökyüzünü boğmaması, `RykardCavernMap` zincir ve kafesleri |
 | `03_knight_360_turnaround` | `2x2` | 4 | Şövalyenin 4 açıdan (ön-sol, arka-sağ, sol kalkan profili, sağ mızrak profili) 360° kontrolü: bronz DDS dokular, ileri bakan ayak uçları, dikey kalkan, ileri-yukarı mızrak |
 | `04_locomotion_gears` | `3x2` | 6 | Gerçek Elden Ring `walk` (`1.9 m/s`), `run` (`5.0 m/s`) ve `sprint` (`7.6 m/s`) animasyonlarının yan yana 6 karelik karşılaştırması; diz bükülme yönü ve ekipman takibi |
 | `05_roll_progression` | `3x2` | 6 | Gerçek 360° Medium Roll (`a000_027100`) akışı: çıkış (`0.05s`) → havada dalış (`0.22s`) → ters takla (`0.40s`) → toplanma (`0.58s`) → kalkış (`0.85s`) → dik duruş (`1.15s`) |
-| `06_attack_spear_progression` | `3x2` | 6 | Great Spear R1 (`a037_030000`) 6 karelik vuruş akışı: gard (`0.00s`) → geri kurulum (`0.28s`) → hamle (`0.55s`) → TAE darbe + Serpent-Hunter rüzgar mızrağı (`0.68s`) → zirve (`0.82s`) → toparlanma (`1.55s`) |
-| `07_rykard_attacks_and_vfx` | `2x2` | 4 | Rykard `atk_0` ısırık, `atk_1` savurma + şok dalgası, `atk_2` Taker's Flames (`s84711` taç + `s44010` ruh sütunu), `atk_3` alevli Rancor kafatasları (`s84042`) ve lav parçaları (`s84005`) |
-| `08_hud_states` | `2x2` | 4 | Dinamik HUD durumları: Düşük HP/Stamina + gecikmeli altın hasar izi, Faz 2 başlık değişimi (`RYKARD, LORD OF BLASPHEMY`), `YOU DIED` kızıl banner'ı, `DEMIGOD FELLED` zafer ekranı |
+| `06_attack_spear_progression` | `3x2` | 6 | Yakın mesafe Standart Great Spear R1 (`a037_030000`) 6 karelik fiziksel saplama akışı (uzun ışın olmadan yakın menzilde vurmayı gerektirir) |
+| `07_rykard_attacks_and_vfx` | `2x2` | 4 | Yere gömülmeden zemin üstünde duran Rykard `atk_0..3` animasyonları + Taker's Flames (`s84711`/`s44010`), alevli Rancor kafatasları (`s84042`) ve lav parçaları (`s84005`) |
+| `08_hud_states` | `2x2` | 4 | Dinamik HUD durumları: 2×2 aksiyon butonları, Düşük HP/Stamina + altın hasar izi, Faz 2 (`RYKARD, LORD OF BLASPHEMY`), `YOU DIED`, `DEMIGOD FELLED` |
+| `09_great_serpent_hunt_special` | `3x2` | 6 | Gerçek Great-Serpent Hunt (`a788_040000`, SwordArt `1188`) özel saldırısı: çömelip mızrağı göğe kaldırarak etrafında rüzgar ışını toplayan, ardından fırlatılmadan mızrağa bağlı şekilde Rykard'a (~30m) saplanıp sönen dev rüzgar mızrağı |
 
 ---
 

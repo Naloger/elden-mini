@@ -91,8 +91,8 @@ emission = Color(1, 0.42, 0.05, 1)
 emission_energy_multiplier = 3.5
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_boss"]
-radius = 3.2
-height = 8.5
+radius = 4.2
+height = 10.0
 
 [sub_resource type="TorusMesh" id="TorusMesh_telegraph"]
 inner_radius = 3.6
@@ -175,11 +175,11 @@ script = ExtResource("2_boss")
 player_path = NodePath("../Player")
 
 [node name="BossCollision" type="CollisionShape3D" parent="Boss" unique_id=1480514983]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.0, 0)
 shape = SubResource("CapsuleShape_boss")
 
 [node name="ModelPivot" type="Node3D" parent="Boss" unique_id=1397559822]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, 0)
 
 [node name="RykardModel" parent="Boss/ModelPivot" unique_id=1844278686 instance=ExtResource("5_rykard_glb")]
 
@@ -304,36 +304,43 @@ offset_right = 105.0
 offset_bottom = 105.0
 color = Color(1, 0.85, 0.5, 0.45)
 
-[node name="Actions" type="HBoxContainer" parent="HUD/TouchControls" unique_id=1938664803]
+[node name="Actions" type="GridContainer" parent="HUD/TouchControls" unique_id=1938664803]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -350.0
-offset_top = -146.0
+offset_left = -286.0
+offset_top = -196.0
 offset_right = -18.0
-offset_bottom = -56.0
+offset_bottom = -24.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_constants/separation = 10
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 2
 
 [node name="RunBtn" type="Button" parent="HUD/TouchControls/Actions" unique_id=1982736455]
-custom_minimum_size = Vector2(92, 86)
+custom_minimum_size = Vector2(128, 80)
 layout_mode = 2
 text = "RUN"
 
+[node name="SpecialBtn" type="Button" parent="HUD/TouchControls/Actions" unique_id=907541099]
+custom_minimum_size = Vector2(128, 80)
+layout_mode = 2
+text = "SERPENT
+HUNT"
+
 [node name="DodgeBtn" type="Button" parent="HUD/TouchControls/Actions" unique_id=1088773304]
-custom_minimum_size = Vector2(98, 86)
+custom_minimum_size = Vector2(128, 80)
 layout_mode = 2
 text = "DODGE"
 
 [node name="AttackBtn" type="Button" parent="HUD/TouchControls/Actions" unique_id=907541089]
-custom_minimum_size = Vector2(122, 86)
+custom_minimum_size = Vector2(128, 80)
 layout_mode = 2
-text = "SERPENT
-HUNTER"
+text = "ATTACK"
 
 [node name="EndOverlay" type="ColorRect" parent="HUD" unique_id=1486228155]
 visible = false

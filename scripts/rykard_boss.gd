@@ -350,7 +350,7 @@ func _animate_skeleton(delta: float) -> void:
 		_set_bone_offset(_head11_bone, Vector3(spine_pitch * 0.6, sin(_sway_time * 1.8) * 0.25, 0.0), blend)
 
 	if model_pivot:
-		model_pivot.position.y = lerpf(model_pivot.position.y, 0.85 + pivot_y_offset, blend)
+		model_pivot.position.y = lerpf(model_pivot.position.y, 3.15 + pivot_y_offset, blend)
 		model_pivot.rotation.x = lerpf(model_pivot.rotation.x, pivot_pitch, blend)
 		model_pivot.rotation.y = lerpf(model_pivot.rotation.y, pivot_yaw, blend)
 
@@ -627,7 +627,7 @@ func _spawn_magma_spit(count: int) -> void:
 		blob.add_child(col)
 
 		get_tree().current_scene.add_child(blob)
-		blob.global_position = global_position + Vector3(0.0, 3.2, 0.0)
+		blob.global_position = global_position + Vector3(0.0, 5.2, 0.0)
 
 func _spawn_shockwave() -> void:
 	var wave := Area3D.new()
@@ -722,7 +722,7 @@ func _spawn_rancor_skulls(count: int) -> void:
 		skull.add_child(col)
 
 		get_tree().current_scene.add_child(skull)
-		skull.global_position = global_position + Vector3(spread * 2.5, 3.4, 0.0)
+		skull.global_position = global_position + Vector3(spread * 2.5, 5.4, 0.0)
 
 func _spawn_sky_skull() -> void:
 	var skull := Area3D.new()

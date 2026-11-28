@@ -73,12 +73,12 @@ func _init() -> void:
 	_check("Player Skeleton3D & AnimationPlayer found", sk != null and ap != null)
 
 	if sk and ap:
-		var required_clips := ["idle", "walk", "run", "sprint", "roll", "attack"]
+		var required_clips := ["idle", "walk", "run", "sprint", "roll", "attack", "special_attack"]
 		var missing := []
 		for c in required_clips:
 			if not ap.has_animation(c):
 				missing.append(c)
-		_check("All 6 real Elden Ring player clips baked", missing.is_empty(), "missing=%s" % str(missing))
+		_check("All 7 real Elden Ring player clips baked (incl. Great-Serpent Hunt)", missing.is_empty(), "missing=%s" % str(missing))
 		var bad_q := _count_bad_quats(ap)
 		_check("Player animations have 0 corrupted quaternions", bad_q == 0, "bad_q=%d" % bad_q)
 
@@ -130,12 +130,23 @@ func _init() -> void:
 		var rh_apex := sk.get_bone_global_pose(sk.find_bone("R_Hand")).origin.z
 		_check("Real Great Spear R1 thrusts forward >= 0.75m", (rh_wind - rh_apex) >= 0.75 and rh_apex < -0.45, "windZ=%.2f apexZ=%.2f" % [rh_wind, rh_apex])
 
-	# 4. Boss (Rykard) Animation Check
+	# 4. Boss (Rykard) Animation & Ground Clearance Check
 	var boss_ap: AnimationPlayer = boss.find_child("BossAnimPlayer", true, false)
+	var boss_sk: Skeleton3D = boss.find_child("Skeleton3D", true, false)
 	_check("Rykard BossAnimPlayer present", boss_ap != null)
 	if boss_ap:
 		var boss_bad_q := _count_bad_quats(boss_ap)
 		_check("Rykard Havok animations have 0 corrupted quaternions", boss_bad_q == 0 and boss_ap.get_animation_list().size() >= 4, "clips=%d bad_q=%d" % [boss_ap.get_animation_list().size(), boss_bad_q])
+		if boss_sk and boss_ap.has_animation("idle") and boss_ap.has_animation("atk_1"):
+			boss_ap.play("idle", 0.0)
+			boss_ap.seek(0.0, true)
+			await process_frame
+			var idle_h21 := (boss_sk.global_transform * boss_sk.get_bone_global_pose(boss_sk.find_bone("Head21")).origin).y
+			boss_ap.play("atk_1", 0.0)
+			boss_ap.seek(0.0, true)
+			await process_frame
+			var atk1_h21 := (boss_sk.global_transform * boss_sk.get_bone_global_pose(boss_sk.find_bone("Head21")).origin).y
+			_check("Rykard stands above arena floor (not sunk underground)", idle_h21 > 4.0 and atk1_h21 > 0.5, "idle_H21.y=%.2f atk1_H21.y=%.2f" % [idle_h21, atk1_h21])
 
 	print("=== SUMMARY: %d PASSED, %d FAILED ===" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

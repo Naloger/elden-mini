@@ -3231,6 +3231,1543 @@
       }
     }
   },
+  "player_c0000_a788_great_serpent_hunt": {
+    "file": "a788.tae",
+    "version": "0x1000d",
+    "total_animations": 4,
+    "animations": {
+      "40000": {
+        "event_count": 79,
+        "events": [
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 0.0,
+            "end_s": 0.2667,
+            "start_f30": 0.0,
+            "end_f30": 8.0,
+            "jump_table_id": 7,
+            "jump_table_name": "TurnDisabled"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 0.0,
+            "end_s": 3.5333,
+            "start_f30": 0.0,
+            "end_f30": 106.0,
+            "jump_table_id": 51
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 0.0,
+            "end_s": 3.5333,
+            "start_f30": 0.0,
+            "end_f30": 106.0,
+            "jump_table_id": 134
+          },
+          {
+            "type": 16,
+            "name": "Blend",
+            "start_s": 0.0,
+            "end_s": 0.2,
+            "start_f30": 0.0,
+            "end_f30": 6.0,
+            "p0": 1
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 0.0,
+            "end_s": 0.1,
+            "start_f30": 0.0,
+            "end_f30": 3.0,
+            "p0": 15
+          },
+          {
+            "type": 225,
+            "name": "SetSPRegenRatePercent",
+            "start_s": 0.0,
+            "end_s": 3.6,
+            "start_f30": 0.0,
+            "end_f30": 108.0,
+            "p0": 0
+          },
+          {
+            "type": 712,
+            "name": "OverrideWeaponModel",
+            "start_s": 0.0,
+            "end_s": 3.4028234663852886e+38,
+            "start_f30": 0.0,
+            "end_f30": 1.0208470399155866e+40,
+            "p0": -16711936
+          },
+          {
+            "type": 790,
+            "name": "Event_790",
+            "start_s": 0.0,
+            "end_s": 3.4028234663852886e+38,
+            "start_f30": 0.0,
+            "end_f30": 1.0208470399155866e+40,
+            "p0": 0
+          },
+          {
+            "type": 907,
+            "name": "Event_907",
+            "start_s": 0.0,
+            "end_s": 3.5333,
+            "start_f30": 0.0,
+            "end_f30": 106.0,
+            "p0": 1073741824
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 0.1333,
+            "end_s": 0.2333,
+            "start_f30": 4.0,
+            "end_f30": 7.0,
+            "p0": 8
+          },
+          {
+            "type": 224,
+            "name": "SetTurnSpeed",
+            "start_s": 0.2667,
+            "end_s": 0.5667,
+            "start_f30": 8.0,
+            "end_f30": 17.0,
+            "p0": 1127481344
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 0.3,
+            "end_s": 2.5,
+            "start_f30": 9.0,
+            "end_f30": 75.0,
+            "p0": 5
+          },
+          {
+            "type": 96,
+            "name": "SpawnOneShotFFX",
+            "start_s": 0.3333,
+            "end_s": 2.5,
+            "start_f30": 10.0,
+            "end_f30": 75.0,
+            "p0": 450651
+          },
+          {
+            "type": 96,
+            "name": "SpawnOneShotFFX",
+            "start_s": 0.3333,
+            "end_s": 3.0,
+            "start_f30": 10.0,
+            "end_f30": 90.0,
+            "p0": 450643
+          },
+          {
+            "type": 96,
+            "name": "SpawnOneShotFFX",
+            "start_s": 0.4,
+            "end_s": 2.5667,
+            "start_f30": 12.0,
+            "end_f30": 77.0,
+            "p0": 450656
+          },
+          {
+            "type": 795,
+            "name": "DS3Poise",
+            "start_s": 0.5,
+            "end_s": 2.9333,
+            "start_f30": 15.0,
+            "end_f30": 88.0,
+            "p0": 442
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 0.5333,
+            "end_s": 0.6333,
+            "start_f30": 16.0,
+            "end_f30": 19.0,
+            "p0": 8
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 0.5333,
+            "end_s": 0.6333,
+            "start_f30": 16.0,
+            "end_f30": 19.0,
+            "p0": 15
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 0.5667,
+            "end_s": 2.2333,
+            "start_f30": 17.0,
+            "end_f30": 67.0,
+            "jump_table_id": 7,
+            "jump_table_name": "TurnDisabled"
+          },
+          {
+            "type": 112,
+            "name": "Event_112",
+            "start_s": 0.7,
+            "end_s": 0.8,
+            "start_f30": 21.0,
+            "end_f30": 24.0,
+            "p0": 0
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 1.1333,
+            "end_s": 1.2333,
+            "start_f30": 34.0,
+            "end_f30": 37.0,
+            "p0": 15
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 1.8,
+            "end_s": 3.0,
+            "start_f30": 54.0,
+            "end_f30": 90.0,
+            "p0": 5
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 1.8,
+            "end_s": 3.0,
+            "start_f30": 54.0,
+            "end_f30": 90.0,
+            "p0": 5
+          },
+          {
+            "type": 96,
+            "name": "SpawnOneShotFFX",
+            "start_s": 1.8333,
+            "end_s": 3.0,
+            "start_f30": 55.0,
+            "end_f30": 90.0,
+            "p0": 450650
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 2.1667,
+            "end_s": 2.2667,
+            "start_f30": 65.0,
+            "end_f30": 68.0,
+            "p0": 15
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 2.4333,
+            "end_s": 4.1,
+            "start_f30": 73.0,
+            "end_f30": 123.0,
+            "jump_table_id": 87,
+            "jump_table_name": "Cancel_Action"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 2.4333,
+            "end_s": 4.1,
+            "start_f30": 73.0,
+            "end_f30": 123.0,
+            "jump_table_id": 106
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 2.5,
+            "end_s": 4.9,
+            "start_f30": 75.0,
+            "end_f30": 147.0,
+            "jump_table_id": 7,
+            "jump_table_name": "TurnDisabled"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 2.5333,
+            "end_s": 2.7,
+            "start_f30": 76.0,
+            "end_f30": 81.0,
+            "jump_table_id": 56
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 2.5333,
+            "end_s": 2.7,
+            "start_f30": 76.0,
+            "end_f30": 81.0,
+            "jump_table_id": 57
+          },
+          {
+            "type": 1,
+            "name": "InvokeAttackBehavior",
+            "start_s": 2.5333,
+            "end_s": 2.7667,
+            "start_f30": 76.0,
+            "end_f30": 83.0,
+            "attack_type": 0,
+            "attack_index": 1,
+            "behavior_judge_id": 5900
+          },
+          {
+            "type": 1,
+            "name": "InvokeAttackBehavior",
+            "start_s": 2.5333,
+            "end_s": 2.7667,
+            "start_f30": 76.0,
+            "end_f30": 83.0,
+            "attack_type": 0,
+            "attack_index": 1,
+            "behavior_judge_id": 5950
+          },
+          {
+            "type": 66,
+            "name": "PlaySound_ByStateInfo",
+            "start_s": 2.5333,
+            "end_s": 2.7,
+            "start_f30": 76.0,
+            "end_f30": 81.0,
+            "p0": 147
+          },
+          {
+            "type": 66,
+            "name": "PlaySound_ByStateInfo",
+            "start_s": 2.5333,
+            "end_s": 3.1333,
+            "start_f30": 76.0,
+            "end_f30": 94.0,
+            "p0": 45
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 2.5333,
+            "end_s": 2.6333,
+            "start_f30": 76.0,
+            "end_f30": 79.0,
+            "p0": 1
+          },
+          {
+            "type": 330,
+            "name": "Event_330",
+            "start_s": 2.5333,
+            "end_s": 2.7,
+            "start_f30": 76.0,
+            "end_f30": 81.0,
+            "p0": 0
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 2.5667,
+            "end_s": 2.6667,
+            "start_f30": 77.0,
+            "end_f30": 80.0,
+            "p0": 15
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 2.5667,
+            "end_s": 2.6667,
+            "start_f30": 77.0,
+            "end_f30": 80.0,
+            "p0": 1
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 2.5667,
+            "end_s": 2.6667,
+            "start_f30": 77.0,
+            "end_f30": 80.0,
+            "p0": 5
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 2.5667,
+            "end_s": 2.6667,
+            "start_f30": 77.0,
+            "end_f30": 80.0,
+            "p0": 5
+          },
+          {
+            "type": 118,
+            "name": "Event_118",
+            "start_s": 2.6,
+            "end_s": 2.8333,
+            "start_f30": 78.0,
+            "end_f30": 85.0,
+            "p0": 401002
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 2.6,
+            "end_s": 2.6667,
+            "start_f30": 78.0,
+            "end_f30": 80.0,
+            "p0": 8
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 2.6,
+            "end_s": 2.7,
+            "start_f30": 78.0,
+            "end_f30": 81.0,
+            "p0": 1
+          },
+          {
+            "type": 112,
+            "name": "Event_112",
+            "start_s": 2.6333,
+            "end_s": 2.7333,
+            "start_f30": 79.0,
+            "end_f30": 82.0,
+            "p0": 0
+          },
+          {
+            "type": 792,
+            "name": "Event_792",
+            "start_s": 2.6667,
+            "end_s": 2.7667,
+            "start_f30": 80.0,
+            "end_f30": 83.0,
+            "p0": 11
+          },
+          {
+            "type": 96,
+            "name": "SpawnOneShotFFX",
+            "start_s": 2.7,
+            "end_s": 2.8,
+            "start_f30": 81.0,
+            "end_f30": 84.0,
+            "p0": 450653
+          },
+          {
+            "type": 96,
+            "name": "SpawnOneShotFFX",
+            "start_s": 2.7,
+            "end_s": 2.8,
+            "start_f30": 81.0,
+            "end_f30": 84.0,
+            "p0": 450652
+          },
+          {
+            "type": 145,
+            "name": "Event_145",
+            "start_s": 2.7,
+            "end_s": 2.8,
+            "start_f30": 81.0,
+            "end_f30": 84.0,
+            "p0": 66
+          },
+          {
+            "type": 66,
+            "name": "PlaySound_ByStateInfo",
+            "start_s": 2.7667,
+            "end_s": 3.5,
+            "start_f30": 83.0,
+            "end_f30": 105.0,
+            "p0": 100052
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 2.7667,
+            "end_s": 2.8333,
+            "start_f30": 83.0,
+            "end_f30": 85.0,
+            "p0": 131175
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 2.7667,
+            "end_s": 2.8333,
+            "start_f30": 83.0,
+            "end_f30": 85.0,
+            "p0": 131176
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 2.8333,
+            "end_s": 4.8,
+            "start_f30": 85.0,
+            "end_f30": 144.0,
+            "jump_table_id": 103
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 2.8333,
+            "end_s": 4.8,
+            "start_f30": 85.0,
+            "end_f30": 144.0,
+            "jump_table_id": 104
+          },
+          {
+            "type": 112,
+            "name": "Event_112",
+            "start_s": 2.8333,
+            "end_s": 2.9333,
+            "start_f30": 85.0,
+            "end_f30": 88.0,
+            "p0": 0
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 2.8333,
+            "end_s": 2.9333,
+            "start_f30": 85.0,
+            "end_f30": 88.0,
+            "p0": 8
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 3.2,
+            "end_s": 3.3,
+            "start_f30": 96.0,
+            "end_f30": 99.0,
+            "p0": 15
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 3.3667,
+            "end_s": 3.4333,
+            "start_f30": 101.0,
+            "end_f30": 103.0,
+            "p0": 131098
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.4333,
+            "end_s": 4.7333,
+            "start_f30": 103.0,
+            "end_f30": 142.0,
+            "jump_table_id": 26,
+            "jump_table_name": "Cancel_Backstep"
+          },
+          {
+            "type": 605,
+            "name": "BlendToIdle",
+            "start_s": 3.4333,
+            "end_s": 4.1,
+            "start_f30": 103.0,
+            "end_f30": 123.0,
+            "p0": 0
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 3.5,
+            "end_s": 3.5667,
+            "start_f30": 105.0,
+            "end_f30": 107.0,
+            "p0": 131076
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 3.5,
+            "end_s": 3.5667,
+            "start_f30": 105.0,
+            "end_f30": 107.0,
+            "p0": 65643
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.5667,
+            "end_s": 4.8333,
+            "start_f30": 107.0,
+            "end_f30": 145.0,
+            "jump_table_id": 4,
+            "jump_table_name": "Cancel_DodgeRoll_OR_iFrameCheck"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.5667,
+            "end_s": 4.7667,
+            "start_f30": 107.0,
+            "end_f30": 143.0,
+            "jump_table_id": 107
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 3.5667,
+            "end_s": 3.6333,
+            "start_f30": 107.0,
+            "end_f30": 109.0,
+            "p0": 131088
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 3.5667,
+            "end_s": 3.6333,
+            "start_f30": 107.0,
+            "end_f30": 109.0,
+            "p0": 131094
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 3.5667,
+            "end_s": 3.6333,
+            "start_f30": 107.0,
+            "end_f30": 109.0,
+            "p0": 131104
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 3.6,
+            "end_s": 3.6667,
+            "start_f30": 108.0,
+            "end_f30": 110.0,
+            "p0": 131083
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.6333,
+            "end_s": 4.8333,
+            "start_f30": 109.0,
+            "end_f30": 145.0,
+            "jump_table_id": 16,
+            "jump_table_name": "Cancel_Attack"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.6333,
+            "end_s": 4.8333,
+            "start_f30": 109.0,
+            "end_f30": 145.0,
+            "jump_table_id": 22
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.6333,
+            "end_s": 4.7,
+            "start_f30": 109.0,
+            "end_f30": 141.0,
+            "jump_table_id": 32
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 3.6333,
+            "end_s": 3.7333,
+            "start_f30": 109.0,
+            "end_f30": 112.0,
+            "p0": 8
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.6667,
+            "end_s": 4.8333,
+            "start_f30": 110.0,
+            "end_f30": 145.0,
+            "jump_table_id": 11,
+            "jump_table_name": "Cancel_Move"
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 3.6667,
+            "end_s": 3.7333,
+            "start_f30": 110.0,
+            "end_f30": 112.0,
+            "p0": 131103
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 3.6667,
+            "end_s": 3.7333,
+            "start_f30": 110.0,
+            "end_f30": 112.0,
+            "p0": 131101
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.7333,
+            "end_s": 4.7,
+            "start_f30": 112.0,
+            "end_f30": 141.0,
+            "jump_table_id": 31,
+            "jump_table_name": "DisableLockOn"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.7333,
+            "end_s": 4.7,
+            "start_f30": 112.0,
+            "end_f30": 141.0,
+            "jump_table_id": 29
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 3.9667,
+            "end_s": 4.0667,
+            "start_f30": 119.0,
+            "end_f30": 122.0,
+            "p0": 8
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 3.9667,
+            "end_s": 4.0667,
+            "start_f30": 119.0,
+            "end_f30": 122.0,
+            "p0": 15
+          },
+          {
+            "type": 605,
+            "name": "BlendToIdle",
+            "start_s": 4.1,
+            "end_s": 5.1667,
+            "start_f30": 123.0,
+            "end_f30": 155.0,
+            "p0": 0
+          }
+        ]
+      },
+      "40010": {
+        "event_count": 87,
+        "events": [
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 0.0,
+            "end_s": 0.3,
+            "start_f30": 0.0,
+            "end_f30": 9.0,
+            "jump_table_id": 7,
+            "jump_table_name": "TurnDisabled"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 0.0,
+            "end_s": 2.8,
+            "start_f30": 0.0,
+            "end_f30": 84.0,
+            "jump_table_id": 51
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 0.0,
+            "end_s": 2.8,
+            "start_f30": 0.0,
+            "end_f30": 84.0,
+            "jump_table_id": 134
+          },
+          {
+            "type": 16,
+            "name": "Blend",
+            "start_s": 0.0,
+            "end_s": 0.2667,
+            "start_f30": 0.0,
+            "end_f30": 8.0,
+            "p0": 129
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 0.0,
+            "end_s": 0.1,
+            "start_f30": 0.0,
+            "end_f30": 3.0,
+            "p0": 15
+          },
+          {
+            "type": 225,
+            "name": "SetSPRegenRatePercent",
+            "start_s": 0.0,
+            "end_s": 3.4333,
+            "start_f30": 0.0,
+            "end_f30": 103.0,
+            "p0": 0
+          },
+          {
+            "type": 712,
+            "name": "OverrideWeaponModel",
+            "start_s": 0.0,
+            "end_s": 3.4028234663852886e+38,
+            "start_f30": 0.0,
+            "end_f30": 1.0208470399155866e+40,
+            "p0": -16711936
+          },
+          {
+            "type": 790,
+            "name": "Event_790",
+            "start_s": 0.0,
+            "end_s": 3.4028234663852886e+38,
+            "start_f30": 0.0,
+            "end_f30": 1.0208470399155866e+40,
+            "p0": 0
+          },
+          {
+            "type": 907,
+            "name": "Event_907",
+            "start_s": 0.0,
+            "end_s": 2.8,
+            "start_f30": 0.0,
+            "end_f30": 84.0,
+            "p0": 1073741824
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 0.3,
+            "end_s": 0.7,
+            "start_f30": 9.0,
+            "end_f30": 21.0,
+            "jump_table_id": 110
+          },
+          {
+            "type": 224,
+            "name": "SetTurnSpeed",
+            "start_s": 0.3,
+            "end_s": 0.7,
+            "start_f30": 9.0,
+            "end_f30": 21.0,
+            "p0": 1135869952
+          },
+          {
+            "type": 795,
+            "name": "DS3Poise",
+            "start_s": 0.3333,
+            "end_s": 1.8333,
+            "start_f30": 10.0,
+            "end_f30": 55.0,
+            "p0": 442
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 0.4,
+            "end_s": 1.4333,
+            "start_f30": 12.0,
+            "end_f30": 43.0,
+            "p0": 5
+          },
+          {
+            "type": 96,
+            "name": "SpawnOneShotFFX",
+            "start_s": 0.4333,
+            "end_s": 2.3,
+            "start_f30": 13.0,
+            "end_f30": 69.0,
+            "p0": 450643
+          },
+          {
+            "type": 96,
+            "name": "SpawnOneShotFFX",
+            "start_s": 0.4667,
+            "end_s": 1.4667,
+            "start_f30": 14.0,
+            "end_f30": 44.0,
+            "p0": 450651
+          },
+          {
+            "type": 96,
+            "name": "SpawnOneShotFFX",
+            "start_s": 0.4667,
+            "end_s": 1.4667,
+            "start_f30": 14.0,
+            "end_f30": 44.0,
+            "p0": 450656
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 0.5,
+            "end_s": 0.6,
+            "start_f30": 15.0,
+            "end_f30": 18.0,
+            "p0": 8
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 0.6667,
+            "end_s": 2.3,
+            "start_f30": 20.0,
+            "end_f30": 69.0,
+            "p0": 5
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 0.6667,
+            "end_s": 2.3,
+            "start_f30": 20.0,
+            "end_f30": 69.0,
+            "p0": 5
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 0.7,
+            "end_s": 1.3333,
+            "start_f30": 21.0,
+            "end_f30": 40.0,
+            "jump_table_id": 7,
+            "jump_table_name": "TurnDisabled"
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 0.7,
+            "end_s": 0.8,
+            "start_f30": 21.0,
+            "end_f30": 24.0,
+            "p0": 8
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 0.7,
+            "end_s": 0.8,
+            "start_f30": 21.0,
+            "end_f30": 24.0,
+            "p0": 15
+          },
+          {
+            "type": 96,
+            "name": "SpawnOneShotFFX",
+            "start_s": 0.7333,
+            "end_s": 2.3,
+            "start_f30": 22.0,
+            "end_f30": 69.0,
+            "p0": 450650
+          },
+          {
+            "type": 112,
+            "name": "Event_112",
+            "start_s": 0.8667,
+            "end_s": 0.9667,
+            "start_f30": 26.0,
+            "end_f30": 29.0,
+            "p0": 0
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 1.3333,
+            "end_s": 1.5333,
+            "start_f30": 40.0,
+            "end_f30": 46.0,
+            "jump_table_id": 110
+          },
+          {
+            "type": 224,
+            "name": "SetTurnSpeed",
+            "start_s": 1.3333,
+            "end_s": 1.5333,
+            "start_f30": 40.0,
+            "end_f30": 46.0,
+            "p0": 1135869952
+          },
+          {
+            "type": 118,
+            "name": "Event_118",
+            "start_s": 1.4,
+            "end_s": 2.2,
+            "start_f30": 42.0,
+            "end_f30": 66.0,
+            "p0": 401002
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 1.4,
+            "end_s": 1.5,
+            "start_f30": 42.0,
+            "end_f30": 45.0,
+            "p0": 15
+          },
+          {
+            "type": 96,
+            "name": "SpawnOneShotFFX",
+            "start_s": 1.4333,
+            "end_s": 1.6333,
+            "start_f30": 43.0,
+            "end_f30": 49.0,
+            "p0": 450657
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 1.4667,
+            "end_s": 1.6333,
+            "start_f30": 44.0,
+            "end_f30": 49.0,
+            "jump_table_id": 56
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 1.4667,
+            "end_s": 1.6333,
+            "start_f30": 44.0,
+            "end_f30": 49.0,
+            "jump_table_id": 57
+          },
+          {
+            "type": 1,
+            "name": "InvokeAttackBehavior",
+            "start_s": 1.4667,
+            "end_s": 1.7667,
+            "start_f30": 44.0,
+            "end_f30": 53.0,
+            "attack_type": 0,
+            "attack_index": 1,
+            "behavior_judge_id": 5901
+          },
+          {
+            "type": 1,
+            "name": "InvokeAttackBehavior",
+            "start_s": 1.4667,
+            "end_s": 1.7667,
+            "start_f30": 44.0,
+            "end_f30": 53.0,
+            "attack_type": 0,
+            "attack_index": 1,
+            "behavior_judge_id": 5951
+          },
+          {
+            "type": 66,
+            "name": "PlaySound_ByStateInfo",
+            "start_s": 1.4667,
+            "end_s": 1.6333,
+            "start_f30": 44.0,
+            "end_f30": 49.0,
+            "p0": 147
+          },
+          {
+            "type": 66,
+            "name": "PlaySound_ByStateInfo",
+            "start_s": 1.4667,
+            "end_s": 2.6,
+            "start_f30": 44.0,
+            "end_f30": 78.0,
+            "p0": 45
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 1.4667,
+            "end_s": 1.5667,
+            "start_f30": 44.0,
+            "end_f30": 47.0,
+            "p0": 1
+          },
+          {
+            "type": 330,
+            "name": "Event_330",
+            "start_s": 1.4667,
+            "end_s": 1.6333,
+            "start_f30": 44.0,
+            "end_f30": 49.0,
+            "p0": 0
+          },
+          {
+            "type": 800,
+            "name": "Event_800",
+            "start_s": 1.4667,
+            "end_s": 1.7667,
+            "start_f30": 44.0,
+            "end_f30": 53.0,
+            "p0": 1073741824
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 1.5,
+            "end_s": 1.6,
+            "start_f30": 45.0,
+            "end_f30": 48.0,
+            "p0": 1
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 1.5,
+            "end_s": 1.6,
+            "start_f30": 45.0,
+            "end_f30": 48.0,
+            "p0": 5
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 1.5,
+            "end_s": 1.6,
+            "start_f30": 45.0,
+            "end_f30": 48.0,
+            "p0": 5
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 1.5333,
+            "end_s": 4.4667,
+            "start_f30": 46.0,
+            "end_f30": 134.0,
+            "jump_table_id": 7,
+            "jump_table_name": "TurnDisabled"
+          },
+          {
+            "type": 96,
+            "name": "SpawnOneShotFFX",
+            "start_s": 1.5667,
+            "end_s": 1.6667,
+            "start_f30": 47.0,
+            "end_f30": 50.0,
+            "p0": 450658
+          },
+          {
+            "type": 145,
+            "name": "Event_145",
+            "start_s": 1.5667,
+            "end_s": 1.6667,
+            "start_f30": 47.0,
+            "end_f30": 50.0,
+            "p0": 66
+          },
+          {
+            "type": 145,
+            "name": "Event_145",
+            "start_s": 1.7,
+            "end_s": 1.8,
+            "start_f30": 51.0,
+            "end_f30": 54.0,
+            "p0": 66
+          },
+          {
+            "type": 112,
+            "name": "Event_112",
+            "start_s": 2.0333,
+            "end_s": 2.1333,
+            "start_f30": 61.0,
+            "end_f30": 64.0,
+            "p0": 0
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 2.0333,
+            "end_s": 2.1333,
+            "start_f30": 61.0,
+            "end_f30": 64.0,
+            "p0": 8
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 2.0333,
+            "end_s": 2.1333,
+            "start_f30": 61.0,
+            "end_f30": 64.0,
+            "p0": 1
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 2.0333,
+            "end_s": 2.1333,
+            "start_f30": 61.0,
+            "end_f30": 64.0,
+            "p0": 15
+          },
+          {
+            "type": 112,
+            "name": "Event_112",
+            "start_s": 2.0667,
+            "end_s": 2.1667,
+            "start_f30": 62.0,
+            "end_f30": 65.0,
+            "p0": 0
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 2.1333,
+            "end_s": 2.2333,
+            "start_f30": 64.0,
+            "end_f30": 67.0,
+            "p0": 1
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 2.1333,
+            "end_s": 2.2333,
+            "start_f30": 64.0,
+            "end_f30": 67.0,
+            "p0": 1
+          },
+          {
+            "type": 792,
+            "name": "Event_792",
+            "start_s": 2.1667,
+            "end_s": 2.2667,
+            "start_f30": 65.0,
+            "end_f30": 68.0,
+            "p0": 11
+          },
+          {
+            "type": 96,
+            "name": "SpawnOneShotFFX",
+            "start_s": 2.2,
+            "end_s": 2.3,
+            "start_f30": 66.0,
+            "end_f30": 69.0,
+            "p0": 430
+          },
+          {
+            "type": 792,
+            "name": "Event_792",
+            "start_s": 2.2,
+            "end_s": 2.3,
+            "start_f30": 66.0,
+            "end_f30": 69.0,
+            "p0": 141
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 2.4,
+            "end_s": 4.4333,
+            "start_f30": 72.0,
+            "end_f30": 133.0,
+            "jump_table_id": 87,
+            "jump_table_name": "Cancel_Action"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 2.4,
+            "end_s": 4.4333,
+            "start_f30": 72.0,
+            "end_f30": 133.0,
+            "jump_table_id": 106
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 2.7333,
+            "end_s": 2.8333,
+            "start_f30": 82.0,
+            "end_f30": 85.0,
+            "p0": 15
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 2.8667,
+            "end_s": 2.9333,
+            "start_f30": 86.0,
+            "end_f30": 88.0,
+            "p0": 131098
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 2.9333,
+            "end_s": 4.5,
+            "start_f30": 88.0,
+            "end_f30": 135.0,
+            "jump_table_id": 26,
+            "jump_table_name": "Cancel_Backstep"
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 3.0667,
+            "end_s": 3.1667,
+            "start_f30": 92.0,
+            "end_f30": 95.0,
+            "p0": 8
+          },
+          {
+            "type": 112,
+            "name": "Event_112",
+            "start_s": 3.1333,
+            "end_s": 3.2333,
+            "start_f30": 94.0,
+            "end_f30": 97.0,
+            "p0": 0
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 3.1333,
+            "end_s": 3.2,
+            "start_f30": 94.0,
+            "end_f30": 96.0,
+            "p0": 131076
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 3.1333,
+            "end_s": 3.2,
+            "start_f30": 94.0,
+            "end_f30": 96.0,
+            "p0": 131175
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 3.1667,
+            "end_s": 3.2333,
+            "start_f30": 95.0,
+            "end_f30": 97.0,
+            "p0": 65643
+          },
+          {
+            "type": 605,
+            "name": "BlendToIdle",
+            "start_s": 3.1667,
+            "end_s": 3.8333,
+            "start_f30": 95.0,
+            "end_f30": 115.0,
+            "p0": 0
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.2,
+            "end_s": 4.4667,
+            "start_f30": 96.0,
+            "end_f30": 134.0,
+            "jump_table_id": 4,
+            "jump_table_name": "Cancel_DodgeRoll_OR_iFrameCheck"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.2,
+            "end_s": 4.4,
+            "start_f30": 96.0,
+            "end_f30": 132.0,
+            "jump_table_id": 103
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.2333,
+            "end_s": 4.3333,
+            "start_f30": 97.0,
+            "end_f30": 130.0,
+            "jump_table_id": 107
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 3.2333,
+            "end_s": 3.3,
+            "start_f30": 97.0,
+            "end_f30": 99.0,
+            "p0": 131176
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 3.2333,
+            "end_s": 3.3,
+            "start_f30": 97.0,
+            "end_f30": 99.0,
+            "p0": 131088
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 3.2333,
+            "end_s": 3.3,
+            "start_f30": 97.0,
+            "end_f30": 99.0,
+            "p0": 131094
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 3.2667,
+            "end_s": 3.3333,
+            "start_f30": 98.0,
+            "end_f30": 100.0,
+            "p0": 131083
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 3.2667,
+            "end_s": 3.3333,
+            "start_f30": 98.0,
+            "end_f30": 100.0,
+            "p0": 131103
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 3.2667,
+            "end_s": 3.3333,
+            "start_f30": 98.0,
+            "end_f30": 100.0,
+            "p0": 131101
+          },
+          {
+            "type": 300,
+            "name": "ActivateJumpTableEarly",
+            "start_s": 3.2667,
+            "end_s": 3.3333,
+            "start_f30": 98.0,
+            "end_f30": 100.0,
+            "p0": 131104
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.3,
+            "end_s": 4.5,
+            "start_f30": 99.0,
+            "end_f30": 135.0,
+            "jump_table_id": 104
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.3,
+            "end_s": 4.5,
+            "start_f30": 99.0,
+            "end_f30": 135.0,
+            "jump_table_id": 16,
+            "jump_table_name": "Cancel_Attack"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.3,
+            "end_s": 4.5,
+            "start_f30": 99.0,
+            "end_f30": 135.0,
+            "jump_table_id": 22
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.3333,
+            "end_s": 4.5,
+            "start_f30": 100.0,
+            "end_f30": 135.0,
+            "jump_table_id": 11,
+            "jump_table_name": "Cancel_Move"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.3333,
+            "end_s": 4.3,
+            "start_f30": 100.0,
+            "end_f30": 129.0,
+            "jump_table_id": 31,
+            "jump_table_name": "DisableLockOn"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.3333,
+            "end_s": 4.3,
+            "start_f30": 100.0,
+            "end_f30": 129.0,
+            "jump_table_id": 29
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.3333,
+            "end_s": 4.4,
+            "start_f30": 100.0,
+            "end_f30": 132.0,
+            "jump_table_id": 32
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 3.4667,
+            "end_s": 3.5667,
+            "start_f30": 104.0,
+            "end_f30": 107.0,
+            "p0": 15
+          },
+          {
+            "type": 129,
+            "name": "PlaySound_129",
+            "start_s": 3.6,
+            "end_s": 3.7,
+            "start_f30": 108.0,
+            "end_f30": 111.0,
+            "p0": 8
+          },
+          {
+            "type": 112,
+            "name": "Event_112",
+            "start_s": 3.6333,
+            "end_s": 3.7333,
+            "start_f30": 109.0,
+            "end_f30": 112.0,
+            "p0": 0
+          },
+          {
+            "type": 605,
+            "name": "BlendToIdle",
+            "start_s": 3.8333,
+            "end_s": 4.9,
+            "start_f30": 115.0,
+            "end_f30": 147.0,
+            "p0": 0
+          }
+        ]
+      }
+    }
+  },
   "boss_c4710_rykard": {
     "file": "c4710.tae",
     "version": "0x1000d",
@@ -7090,6 +8627,464 @@
             "start_f30": 52.0,
             "end_f30": 80.0,
             "jump_table_id": 66
+          }
+        ],
+        "speed_modifiers": []
+      }
+    },
+    "player_c0000_a788_great_serpent_hunt": {
+      "40000": {
+        "hitboxes": [
+          {
+            "type": 1,
+            "name": "InvokeAttackBehavior",
+            "start_s": 2.5333,
+            "end_s": 2.7667,
+            "start_f30": 76.0,
+            "end_f30": 83.0,
+            "attack_type": 0,
+            "attack_index": 1,
+            "behavior_judge_id": 5900
+          },
+          {
+            "type": 1,
+            "name": "InvokeAttackBehavior",
+            "start_s": 2.5333,
+            "end_s": 2.7667,
+            "start_f30": 76.0,
+            "end_f30": 83.0,
+            "attack_type": 0,
+            "attack_index": 1,
+            "behavior_judge_id": 5950
+          }
+        ],
+        "bullets": [],
+        "jump_tables": [
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 0.0,
+            "end_s": 0.2667,
+            "start_f30": 0.0,
+            "end_f30": 8.0,
+            "jump_table_id": 7,
+            "jump_table_name": "TurnDisabled"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 0.0,
+            "end_s": 3.5333,
+            "start_f30": 0.0,
+            "end_f30": 106.0,
+            "jump_table_id": 51
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 0.0,
+            "end_s": 3.5333,
+            "start_f30": 0.0,
+            "end_f30": 106.0,
+            "jump_table_id": 134
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 0.5667,
+            "end_s": 2.2333,
+            "start_f30": 17.0,
+            "end_f30": 67.0,
+            "jump_table_id": 7,
+            "jump_table_name": "TurnDisabled"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 2.4333,
+            "end_s": 4.1,
+            "start_f30": 73.0,
+            "end_f30": 123.0,
+            "jump_table_id": 87,
+            "jump_table_name": "Cancel_Action"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 2.4333,
+            "end_s": 4.1,
+            "start_f30": 73.0,
+            "end_f30": 123.0,
+            "jump_table_id": 106
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 2.5,
+            "end_s": 4.9,
+            "start_f30": 75.0,
+            "end_f30": 147.0,
+            "jump_table_id": 7,
+            "jump_table_name": "TurnDisabled"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 2.5333,
+            "end_s": 2.7,
+            "start_f30": 76.0,
+            "end_f30": 81.0,
+            "jump_table_id": 56
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 2.5333,
+            "end_s": 2.7,
+            "start_f30": 76.0,
+            "end_f30": 81.0,
+            "jump_table_id": 57
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 2.8333,
+            "end_s": 4.8,
+            "start_f30": 85.0,
+            "end_f30": 144.0,
+            "jump_table_id": 103
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 2.8333,
+            "end_s": 4.8,
+            "start_f30": 85.0,
+            "end_f30": 144.0,
+            "jump_table_id": 104
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.4333,
+            "end_s": 4.7333,
+            "start_f30": 103.0,
+            "end_f30": 142.0,
+            "jump_table_id": 26,
+            "jump_table_name": "Cancel_Backstep"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.5667,
+            "end_s": 4.8333,
+            "start_f30": 107.0,
+            "end_f30": 145.0,
+            "jump_table_id": 4,
+            "jump_table_name": "Cancel_DodgeRoll_OR_iFrameCheck"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.5667,
+            "end_s": 4.7667,
+            "start_f30": 107.0,
+            "end_f30": 143.0,
+            "jump_table_id": 107
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.6333,
+            "end_s": 4.8333,
+            "start_f30": 109.0,
+            "end_f30": 145.0,
+            "jump_table_id": 16,
+            "jump_table_name": "Cancel_Attack"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.6333,
+            "end_s": 4.8333,
+            "start_f30": 109.0,
+            "end_f30": 145.0,
+            "jump_table_id": 22
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.6333,
+            "end_s": 4.7,
+            "start_f30": 109.0,
+            "end_f30": 141.0,
+            "jump_table_id": 32
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.6667,
+            "end_s": 4.8333,
+            "start_f30": 110.0,
+            "end_f30": 145.0,
+            "jump_table_id": 11,
+            "jump_table_name": "Cancel_Move"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.7333,
+            "end_s": 4.7,
+            "start_f30": 112.0,
+            "end_f30": 141.0,
+            "jump_table_id": 31,
+            "jump_table_name": "DisableLockOn"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.7333,
+            "end_s": 4.7,
+            "start_f30": 112.0,
+            "end_f30": 141.0,
+            "jump_table_id": 29
+          }
+        ],
+        "speed_modifiers": []
+      },
+      "40010": {
+        "hitboxes": [
+          {
+            "type": 1,
+            "name": "InvokeAttackBehavior",
+            "start_s": 1.4667,
+            "end_s": 1.7667,
+            "start_f30": 44.0,
+            "end_f30": 53.0,
+            "attack_type": 0,
+            "attack_index": 1,
+            "behavior_judge_id": 5901
+          },
+          {
+            "type": 1,
+            "name": "InvokeAttackBehavior",
+            "start_s": 1.4667,
+            "end_s": 1.7667,
+            "start_f30": 44.0,
+            "end_f30": 53.0,
+            "attack_type": 0,
+            "attack_index": 1,
+            "behavior_judge_id": 5951
+          }
+        ],
+        "bullets": [],
+        "jump_tables": [
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 0.0,
+            "end_s": 0.3,
+            "start_f30": 0.0,
+            "end_f30": 9.0,
+            "jump_table_id": 7,
+            "jump_table_name": "TurnDisabled"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 0.0,
+            "end_s": 2.8,
+            "start_f30": 0.0,
+            "end_f30": 84.0,
+            "jump_table_id": 51
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 0.0,
+            "end_s": 2.8,
+            "start_f30": 0.0,
+            "end_f30": 84.0,
+            "jump_table_id": 134
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 0.3,
+            "end_s": 0.7,
+            "start_f30": 9.0,
+            "end_f30": 21.0,
+            "jump_table_id": 110
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 0.7,
+            "end_s": 1.3333,
+            "start_f30": 21.0,
+            "end_f30": 40.0,
+            "jump_table_id": 7,
+            "jump_table_name": "TurnDisabled"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 1.3333,
+            "end_s": 1.5333,
+            "start_f30": 40.0,
+            "end_f30": 46.0,
+            "jump_table_id": 110
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 1.4667,
+            "end_s": 1.6333,
+            "start_f30": 44.0,
+            "end_f30": 49.0,
+            "jump_table_id": 56
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 1.4667,
+            "end_s": 1.6333,
+            "start_f30": 44.0,
+            "end_f30": 49.0,
+            "jump_table_id": 57
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 1.5333,
+            "end_s": 4.4667,
+            "start_f30": 46.0,
+            "end_f30": 134.0,
+            "jump_table_id": 7,
+            "jump_table_name": "TurnDisabled"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 2.4,
+            "end_s": 4.4333,
+            "start_f30": 72.0,
+            "end_f30": 133.0,
+            "jump_table_id": 87,
+            "jump_table_name": "Cancel_Action"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 2.4,
+            "end_s": 4.4333,
+            "start_f30": 72.0,
+            "end_f30": 133.0,
+            "jump_table_id": 106
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 2.9333,
+            "end_s": 4.5,
+            "start_f30": 88.0,
+            "end_f30": 135.0,
+            "jump_table_id": 26,
+            "jump_table_name": "Cancel_Backstep"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.2,
+            "end_s": 4.4667,
+            "start_f30": 96.0,
+            "end_f30": 134.0,
+            "jump_table_id": 4,
+            "jump_table_name": "Cancel_DodgeRoll_OR_iFrameCheck"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.2,
+            "end_s": 4.4,
+            "start_f30": 96.0,
+            "end_f30": 132.0,
+            "jump_table_id": 103
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.2333,
+            "end_s": 4.3333,
+            "start_f30": 97.0,
+            "end_f30": 130.0,
+            "jump_table_id": 107
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.3,
+            "end_s": 4.5,
+            "start_f30": 99.0,
+            "end_f30": 135.0,
+            "jump_table_id": 104
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.3,
+            "end_s": 4.5,
+            "start_f30": 99.0,
+            "end_f30": 135.0,
+            "jump_table_id": 16,
+            "jump_table_name": "Cancel_Attack"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.3,
+            "end_s": 4.5,
+            "start_f30": 99.0,
+            "end_f30": 135.0,
+            "jump_table_id": 22
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.3333,
+            "end_s": 4.5,
+            "start_f30": 100.0,
+            "end_f30": 135.0,
+            "jump_table_id": 11,
+            "jump_table_name": "Cancel_Move"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.3333,
+            "end_s": 4.3,
+            "start_f30": 100.0,
+            "end_f30": 129.0,
+            "jump_table_id": 31,
+            "jump_table_name": "DisableLockOn"
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.3333,
+            "end_s": 4.3,
+            "start_f30": 100.0,
+            "end_f30": 129.0,
+            "jump_table_id": 29
+          },
+          {
+            "type": 0,
+            "name": "JumpTable",
+            "start_s": 3.3333,
+            "end_s": 4.4,
+            "start_f30": 100.0,
+            "end_f30": 132.0,
+            "jump_table_id": 32
           }
         ],
         "speed_modifiers": []
