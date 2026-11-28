@@ -1,0 +1,112 @@
+# PROJECT_SKELETON.md — Project Profile & Folder Tree
+
+**Self-contained page.** The canonical project profile, folder tree, and technical invariants for **EldenMini**. Read this second (after `ENVIRONMENT.md` and `PROJECT_SUMMARY.md`) to answer "what is where?" without listing directories.
+
+---
+
+## Project Profile
+
+| Property | Value |
+|:---|:---|
+| Language(s) | GDScript, GLSL (`.gdshader`), Python (`bpy` offline pipeline scripts) |
+| Framework / Engine | Godot `4.7.2-stable` (Mobile renderer, GLES/Vulkan mobile compatible) |
+| Architecture style | Single-scene 3D boss-rush, explicit enum State Machines, signal-driven HUD |
+| Plugins | `godot_mcp_server`, `godot_state_charts`, `panku_console` |
+| Build / test commands | `Godot_v4.7.2-stable_win64_console.exe --headless --path . --quit-after 120` |
+| Key conventions | Pure static meshes for weapons/shields; unit-quaternion NLA animations; `c0000` X-mirrored bone names |
+
+---
+
+## Multi-Worktree Repository Topology
+
+```text
+C:\CalismaAlani\CodingC++\EldenMini\        # [main] repo root (minimal README)
+├── dev\                                    # [dev] ACTIVE GODOT PROJECT ROOT (this worktree)
+├── research\                               # [research] asset extraction & boss move-set research docs
+└── deploy\                                 # [deploy] Android APK release staging
+```
+
+## Folder Tree (`dev/`)
+
+```text
+dev/
+├── AGENTS.md                               # Workspace boot & cache chain
+├── ENVIRONMENT.md                          # Host OS, exact paths (Godot, Blender, Elden Ring, SoulsTools, ADB)
+├── PROJECT_SUMMARY.md                      # High-level overview & stack
+├── PROJECT_SKELETON.md                     # This file — folder tree & invariants
+├── PROJECT_DETAIL.md                       # Per-folder one-line summaries
+├── PROJECT_POLICIES.md                     # Governing rules, mobile budgets, copyright & git policies
+├── ARTIFACT_POLICIES.md                    # Transient artifact store rules
+├── NAMING.md                               # Naming rules for .agents/ and Godot files
+├── MCP.md                                  # Godot, Blender, ADB, Context7, Exa, Graphify MCP guide
+├── project.godot                           # Godot 4.7 project config (Mobile renderer, 1280x720)
+├── .gitignore                              # Ignores .godot/, /android/, *.apk, export_presets.cfg, artifacts
+├── .agents/
+│   ├── agents/                             # Agent role definitions + INDEX.md
+│   ├── skills/                             # Modular skills + INDEX.md
+│   ├── workflows/                          # Orchestration workflows
+│   ├── templates/                          # Deliverable schemas + INDEX.md
+│   ├── memory/                             # Durable records (experiments/, logs/, research/)
+│   └── artifacts/                          # Ephemeral session outputs (gitignored)
+├── scenes/
+│   ├── main.tscn                           # Master boss-fight scene (Arena, Player, Boss, Camera, HUD)
+│   └── rykard_props.tscn                   # Instanced Volcano Manor pillars, rubble & skull piles
+├── scripts/
+│   ├── player.gd                           # Crucible Knight controller + enum StateMachine + equipment attachment
+│   ├── rykard_boss.gd                      # Two-phase Rykard (c4710) FSM, bone animation & attack patterns
+│   ├── boss_camera.gd                      # Boss-tracking 3rd-person camera with screen shake
+│   ├── boss_projectile.gd                  # Boss hazards (homing/sky skulls, shockwave, lava blob/pool, flame pillar)
+│   ├── serpent_beam.gd                     # Serpent-Hunter golden wind-blade projectile
+│   ├── hud.gd                              # Souls-style HP/Stamina/Boss bars + mobile virtual joystick & buttons
+│   └── inspect_rykard.gd                   # Utility script for inspecting Rykard skeleton/bones
+├── shaders/
+│   ├── volcano_floor.gdshader              # Basalt volcanic arena floor with glowing magma cracks
+│   └── lava.gdshader                       # Animated glowing magma lake / lava pool shader
+├── assets/
+│   ├── crucible_knight.glb                 # Player armor (29 meshes, c0000_Armature, 5 clean NLA animations)
+│   ├── serpent_hunter.glb                  # Pure static Serpent-Hunter spear mesh (WP_A_0935)
+│   ├── crucible_shield.glb                 # Pure static Crucible Hornshield mesh (WP_A_2013)
+│   ├── rykard.glb                          # Rykard / God-Devouring Serpent boss mesh + Skeleton3D (c4710)
+│   ├── rykard_arena.glb                    # Volcano Manor boss arena geometry
+│   ├── rykard_cavern.glb                   # Surrounding volcanic caldera shell
+│   ├── aeg270_*.glb / aeg277_*.glb         # Extracted Volcano Manor pillars, rocks, and prop pieces + textures
+│   ├── textures/                           # Shared volcanic floor / environment textures
+│   └── anims/
+│       ├── player/                         # Raw extracted c0000 glTF animation references (a000_*)
+│       └── rykard/                         # Raw extracted c4710 glTF animation references (a000_*)
+└── addons/
+    ├── godot_mcp_server/                   # Godot MCP live editor WebSocket server
+    ├── godot_state_charts/                 # StateCharts addon
+    └── panku_console/                      # Runtime developer console
+```
+
+---
+
+## Critical Technical Invariants (Do Not Break)
+
+1. **X-Mirrored `c0000_Armature` Naming**:
+   - Physical **right hand** (`+X` in Godot) is bone `L_Weapon` / `L_Hand` → holds **Serpent-Hunter** (`RightWeaponAttachment`).
+   - Physical **left hand** (`-X` in Godot) is bone `R_Weapon` / `R_Hand` → holds **Crucible Shield** (`LeftWeaponAttachment`).
+2. **Weapon & Shield Rest Bases (`scripts/player.gd`)**:
+   - `WEAPON_REST_BASIS = Basis.IDENTITY` — Serpent-Hunter tip is at local `-Y` (`-1.764`), which aligns directly to world forward (`-Z`) on `L_Weapon`.
+   - `SHIELD_REST_BASIS = Basis(Vector3(1, 0, 0), -PI / 2.0)` — Crucible Shield face is `+Z`, rotated `-90°` on X to face world forward (`-Z`) on `R_Weapon`.
+3. **Pure Static Weapon Meshes**:
+   - Weapons/shields attached via `BoneAttachment3D` MUST NOT contain their own `Armature`/`Skeleton3D` or dummy `Icosphere` nodes; nested `Skeleton3D` under a character skeleton corrupts Godot skinning buffers (vertex sticking).
+4. **`c0000_Armature` Local Bone Rotation Axes (Blender Pose Mode)**:
+   - Thigh forward/back stride: `±Y` (NOT `X`).
+   - Calf knee flexion backward: `-Y`.
+   - Spine forward lean: `+Y`.
+   - UpperArm / Forearm forward reach: `-Y`.
+   - Pelvis vertical bob: `-Z` in Blender (maps to `-Y` vertical in Godot).
+5. **Cloth Vertex Group Remapping**:
+   - FromSoftware Havok cloth bones (`cloak`/`mantle`/`cape`, `skirt`/`hip`/`waist`) not present in the base skeleton must be remapped to `Spine2`, `Pelvis`, and `Spine1` before export, otherwise cape/faulds stretch behind the player.
+6. **Clean StateMachine Discipline**:
+   - Player locomotion and actions must flow strictly through `enum State { IDLE, WALK, RUN, ROLL, ATTACK }` and `change_state()` — never reintroduce overlapping `_is_dodging` / `_is_attacking` booleans.
+7. **No Transient Artifacts in Project Tree**:
+   - Temporary test scripts (`test_*.gd`) must be deleted before committing; ephemeral workflow outputs live in `.agents/artifacts/`.
+
+## See Also
+
+- `PROJECT_DETAIL.md` — per-folder one-line summaries.
+- `ENVIRONMENT.md` — exact paths & CLI recipes.
+- `.agents/memory/research/TECH-elden-ring-asset-pipeline.md` — full extraction & rigging reference.
