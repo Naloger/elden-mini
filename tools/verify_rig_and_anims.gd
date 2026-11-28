@@ -73,12 +73,12 @@ func _init() -> void:
 	_check("Player Skeleton3D & AnimationPlayer found", sk != null and ap != null)
 
 	if sk and ap:
-		var required_clips := ["idle", "walk", "run", "sprint", "roll", "attack", "special_attack", "jump", "jump_land"]
+		var required_clips := ["idle", "walk", "run", "sprint", "roll", "attack", "special_attack", "jump", "jump_run", "jump_land"]
 		var missing := []
 		for c in required_clips:
 			if not ap.has_animation(c):
 				missing.append(c)
-		_check("All 9 real Elden Ring player clips baked (incl. Great-Serpent Hunt & Jump)", missing.is_empty(), "missing=%s" % str(missing))
+		_check("All 10 real Elden Ring player clips baked (incl. Great-Serpent Hunt & NewJump)", missing.is_empty(), "missing=%s" % str(missing))
 		var bad_q := _count_bad_quats(ap)
 		_check("Player animations have 0 corrupted quaternions", bad_q == 0, "bad_q=%d" % bad_q)
 

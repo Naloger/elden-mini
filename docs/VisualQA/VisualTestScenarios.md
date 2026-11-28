@@ -35,7 +35,7 @@ powershell -ExecutionPolicy Bypass -File tools/run_all_qa.ps1 -UpdateBaseline
 | `07_rykard_attacks_and_vfx` | `2x2` | 4 | Oyuncuya dönük & zemin üstünde duran Rykard `atk_0..3` animasyonları + Taker's Flames (`s84711`/`s44010`), alevli Rancor kafatasları (`s84042`) ve lav parçaları (`s84005`) |
 | `08_hud_states` | `2x2` | 4 | Dinamik HUD durumları: 5'li aksiyon butonları, Düşük HP/Stamina + altın hasar izi, Faz 2 (`RYKARD, LORD OF BLASPHEMY`), `YOU DIED`, `DEMIGOD FELLED` |
 | `09_great_serpent_hunt_special` | `3x2` | 6 | Gerçek Great-Serpent Hunt (`a788_040000`, SwordArt `1188`) özel saldırısı: çömelip mızrağı göğe kaldırarak etrafında rüzgar ışını toplayan, ardından fırlatılmadan mızrağa bağlı şekilde Rykard'a (~30m) saplanıp sönen dev rüzgar mızrağı |
-| `10_jump_progression` | `3x2` | 6 | Gerçek Elden Ring Jump (`a000_028000`) & Soft Landing (`a000_004200`) 6 karelik zıplama arkı: sıçrama, diz çekiş, zirve (`1.45m` — şok dalgası üstünden atlar), diz bükerek yumuşak iniş ve toparlanma |
+| `10_jump_progression` | `3x2` | 6 | Gerçek Elden Ring `NewJump` (`a000_202000` Standing Jump, `a000_202020` Running Jump, `a000_202100` Jump Land): doğal sıçrama, diz çekiş zirvesi (`1.18m`), iniş ve diz büküşlü toparlanma |
 
 ---
 

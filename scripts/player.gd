@@ -21,8 +21,8 @@ enum State {
 @export var sprint_speed: float = 7.6       # a000_020210 native = 7.56 m/s (Shift+WASD or holding RUN button)
 @export var dodge_duration: float = 0.72    # a000_027100 native 1.0x cancel window (0.43s i-frames, 4.34m total distance)
 @export var dodge_stamina_cost: float = 25.0
-@export var jump_velocity: float = 8.4      # Peak ~1.47m, air time ~0.70s (vaults cleanly over Rykard shockwaves & lava pools!)
-@export var jump_gravity: float = 24.0
+@export var jump_velocity: float = 7.2      # Measured 1:1 from Elden Ring a000_202000/202020 Master.z (+1.17m apex, 0.66s air time!)
+@export var jump_gravity: float = 21.8
 @export var jump_stamina_cost: float = 12.0
 @export var sprint_stamina_per_sec: float = 12.0
 @export var attack_stamina_cost: float = 16.0
@@ -100,7 +100,7 @@ func _setup_player_real_anims() -> void:
 	var ap := _find_ap(visual)
 	if not ap:
 		return
-	for cname in ["idle", "walk", "run", "sprint", "roll", "attack", "special_attack", "jump", "jump_land"]:
+	for cname in ["idle", "walk", "run", "sprint", "roll", "attack", "special_attack", "jump", "jump_run", "jump_land"]:
 		if ap.has_animation(cname):
 			var anim := ap.get_animation(cname)
 			anim.loop_mode = Animation.LOOP_LINEAR if cname in ["idle", "walk", "run", "sprint"] else Animation.LOOP_NONE
@@ -206,7 +206,10 @@ func change_state(new_state: State, force: bool = false) -> void:
 			_jump_elapsed = 0.0
 			_jump_land_timer = 0.0
 			velocity.y = jump_velocity
-			_play_player_anim("jump", true, 1.0)
+			var j_clip := "jump_run" if _jump_horiz_vel.length() > 1.0 else "jump"
+			if _anim_players.is_empty() or not _anim_players[0].has_animation(j_clip):
+				j_clip = "jump"
+			_play_player_anim(j_clip, true, 1.0)
 
 func _play_player_anim(cname: String, force_restart: bool = false, speed_scale: float = 1.0) -> void:
 	if not force_restart and _current_anim == cname:

@@ -95,10 +95,10 @@ func _init() -> void:
 	player.global_position = Vector3(0.0, 0.0, 10.0)
 	player.trigger_jump()
 	_assert("trigger_jump() enters State.JUMP & spends 12 stamina", player.current_state == player.State.JUMP and absf(player.stamina - 88.0) < 0.1, "state=%d stam=%.1f" % [player.current_state, player.stamina])
-	# Step 21 ticks (~0.35s) -> near jump apex (~1.47m!)
-	await _step_physics(21)
+	# Step 20 ticks (~0.33s) -> near real Elden Ring NewJump apex (~1.17m-1.25m!)
+	await _step_physics(20)
 	var apex_y: float = player.global_position.y
-	_assert("Jump reaches Elden Ring airborne apex (~1.2m-1.6m)", apex_y >= 1.15 and apex_y <= 1.65, "apex_y=%.2fm" % apex_y)
+	_assert("Jump reaches real Elden Ring NewJump apex (~1.05m-1.35m)", apex_y >= 1.05 and apex_y <= 1.35, "apex_y=%.2fm" % apex_y)
 	# Verify airborne jump vaults over a ground SHOCKWAVE with 0 damage!
 	var wave := Area3D.new()
 	wave.set_script(preload("res://scripts/boss_projectile.gd"))
