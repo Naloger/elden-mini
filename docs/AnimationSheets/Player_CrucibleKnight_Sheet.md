@@ -11,13 +11,13 @@
 |:---|:---|
 | **Character Asset** | `res://assets/crucible_knight.glb` (29 textured Crucible Tree armor meshes wired with real FromSoftware DDS `_a`/`_n` maps; 0 stray empties/icospheres) |
 | **Skeleton / Armature** | `c0000_Armature` → `Skeleton3D` (150 FromSoftware `c0000` bones, **true right-handed anatomical L=`-X` / R=`+X`, Forward=`-Z`** via `M_X @ (R_x(+90°) @ M_gltf @ R_x(-90°)) @ M_X`) |
-| **Controller Script** | `res://scripts/player.gd` (`CharacterBody3D`, explicit `enum State { IDLE, WALK, RUN, ROLL, ATTACK }`) |
-| **Exported NLA Tracks (Real Elden Ring)** | `idle` (`a000_000000`, `3.00s`), `walk` (`a000_020000`, `1.32s`), `run` (`a000_020020`, `1.32s`), `roll` (`a000_027100`, `1.68s`), `attack` (`a037_030000`, `2.16s`) |
-| **Authoring FPS (Blender)** | **`30 FPS`** (native FromSoftware Havok rate; all 5 clips transferred via exact algebraic `matrix_basis = rest_local^-1 @ (parent_world^-1 @ target_world)`) |
-| **Root Motion Mode** | **In-Place** (horizontal `Master` XY drift stripped per frame; `CharacterBody3D.velocity` drives locomotion; vertical `RootPos`/`Pelvis` motion preserved for real roll somersault & stride) |
+| **Controller Script** | `res://scripts/player.gd` (`CharacterBody3D`, explicit `enum State { IDLE, WALK, RUN, SPRINT, ROLL, ATTACK }`) |
+| **Exported NLA Tracks (Real Elden Ring)** | `idle` (`a000_000000`, `3.00s`), `walk` (`a000_020000`, `1.88 m/s`), `run` (`a000_020100`, `5.01 m/s`), `sprint` (`a000_020210`, `7.56 m/s`), `roll` (`a000_027100`, `4.34m`), `attack` (`a037_030000`, `2.16s`) |
+| **Authoring FPS (Blender)** | **`30 FPS`** (native FromSoftware Havok rate; all 6 clips transferred via exact algebraic `matrix_basis = rest_local^-1 @ (parent_world^-1 @ target_world)`) |
+| **Root Motion Mode** | **In-Place** (horizontal `Master` XY drift stripped per frame; `CharacterBody3D.velocity` matches measured real Elden Ring root-motion m/s & piecewise roll curve `4.34m` at **`1.0x`** native speed!) |
 | **Crossfade Blend** | `0.10s` (`ap.play(cname, 0.10, speed_scale)` in `_play_player_anim()`) |
 | **Facing Math (`player.gd`)** | `visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-dir.x, -dir.z), rate * delta)` — character faces **`-Z`** (toes forward, cape on back); `trigger_dodge()` snaps facing to `_dodge_dir` |
-| **Walk vs. Run Trigger** | Keyboard: `WASD` = `WALK` (`7.5 m/s`, `1.15x`), `Shift + WASD` = `RUN` (`11.5 m/s`, `1.45x`); Touch joystick: `> 0.72` magnitude = `RUN` |
+| **Locomotion Gears (1:1 Elden Ring)** | `Alt+WASD` / light stick (`< 0.45`) = `WALK` (`1.9 m/s`, `1.0x`); `WASD` default = `RUN` jog (`5.0 m/s`, `1.0x`); `Shift+WASD` / stick `> 0.85` = `SPRINT` (`7.6 m/s`, `1.0x`, `12 stam/s`) |
 | **Rotation Mode** | `QUATERNION` (all unit-normalized `|q| = 1.0`, `bad_q = 0`) |
 
 ### StateMachine ↔ Animation Mapping (`scripts/player.gd`)
@@ -93,15 +93,16 @@ TOP-DOWN VIEW (Godot World Space; Camera at +Z looking toward Rykard at -Z)
 
 ---
 
-## 3. Real Elden Ring Animation Specifications (All 5 NLA Tracks)
+## 3. Real Elden Ring Animation Specifications (All 6 NLA Tracks — Native 1:1 Game Data)
 
-| Track Name | Source Elden Ring HKX/GLB | Raw Frames / Len | Loop Mode | Playback Speed | Engine Hook / Timing | Motion Summary |
+| Track Name | Source Elden Ring HKX/GLB | Raw Frames / Len | Measured Root Speed | Loop Mode | Playback Speed | Engine Hook / Timing |
 |:---|:---|:---|:---|:---|:---|:---|
-| `idle` | `a000_000000.glb` (`c0000_a00_lo`) | 76f / `3.00s` | `LOOP_LINEAR` | `1.00x` | Default resting guard | Authentic Elden Ring combat idle; left foot slightly forward, subtle breathing & weapon poise |
-| `walk` | `a000_020000.glb` (`c0000_a00_hi`) | 34f / `1.32s` | `LOOP_LINEAR` | `1.15x` | `move_speed = 7.5 m/s` | Authentic Elden Ring knight walk cycle; toes forward, natural counter-rotation |
-| `run` | `a000_020020.glb` (`c0000_a00_hi`) | 34f / `1.32s` | `LOOP_LINEAR` | `1.45x` | `run_speed = 11.5 m/s` | Authentic Elden Ring sprint cycle; forward lean, vigorous stride |
-| `roll` | `a000_027100.glb` (`c0000_a00_hi`) | 43f / `1.68s` | `LOOP_NONE` | `2.40x` | `dodge_duration = 0.52s`, `18.0 m/s`, i-frames | Genuine Elden Ring 360° Forward Medium Roll: airborne dive (`0.20s`), upside-down shoulder roll (`0.40s`, `Head.y=0.31m`), roll-through (`0.60s`), spring recovery (`1.00s+`) |
-| `attack` | `a037_030000.glb` (`c0000_a3x`, Great Spear 1H R1) | 55f / `2.16s` | `LOOP_NONE` | `1.75x` | `_state_timer = 0.88s`, cd `0.92s`, beam @ **`0.38s`** | Genuine Elden Ring Great Spear 1H R1 Thrust: coil back (`0.20–0.35s`, `R_Hand.z=+0.34m`), explosive lunge thrust (`0.65–0.80s`, `R_Hand.z=-0.57m`, `+92cm` reach!), clean guard recovery (`1.50–2.00s`) |
+| `idle` | `a000_000000.glb` (`c0000_a00_lo`) | 76f / `3.00s` | `0.00 m/s` | `LOOP_LINEAR` | `1.00x` | Default resting combat guard |
+| `walk` | `a000_020000.glb` (`c0000_a00_hi`) | 34f / `1.03s` | `1.88 m/s` | `LOOP_LINEAR` | `1.00x` | `walk_speed = 1.9 m/s` (`Alt+WASD` / light stick `< 0.45`) |
+| `run` | `a000_020100.glb` (`c0000_a00_hi`) | 19f / `0.57s` | `5.01 m/s` | `LOOP_LINEAR` | `1.00x` | `move_speed = 5.0 m/s` (default `WASD` Elden Ring jog) |
+| `sprint` | `a000_020210.glb` (`c0000_a00_hi`) | 17f / `0.50s` | `7.56 m/s` | `LOOP_LINEAR` | `1.00x` | `sprint_speed = 7.6 m/s` (`Shift+WASD` / stick `> 0.85`, `12 stam/s`) |
+| `roll` | `a000_027100.glb` (`c0000_a00_hi`) | 43f / `1.30s` | `4.34m` total | `LOOP_NONE` | **`1.00x`** | `dodge_duration = 0.72s`, real 13 i-frames (`0.43s`), piecewise velocity curve (`9.2 -> 11.2 -> 7.0 -> 1.9 m/s`) |
+| `attack` | `a037_030000.glb` (`c0000_a3x`, Great Spear 1H R1) | 55f / `2.16s` | In-place lunge | `LOOP_NONE` | `1.15x` | `_state_timer = 1.15s`, cd `1.20s`, beam @ **`0.58s`** (synced to `0.67s` thrust apex) |
 
 ### Attack Thrust Reach Profile (`a037_030000`, `R_Hand.z` in Godot; more negative = further forward)
 

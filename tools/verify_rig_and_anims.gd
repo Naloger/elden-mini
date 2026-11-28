@@ -1,0 +1,137 @@
+extends SceneTree
+## Automated Headless Regression & Rig/Animation QA Gate for EldenMini
+## Run: Godot_v4.7.2-stable_win64_console.exe --headless --path dev -s res://tools/verify_rig_and_anims.gd
+## Exits with code 0 if ALL invariants pass, code 1 if ANY check fails.
+
+var _passed: int = 0
+var _failed: int = 0
+
+func _check(label: String, cond: bool, detail: String = "") -> void:
+	if cond:
+		_passed += 1
+		print("  [PASS] ", label, (" — " + detail) if detail != "" else "")
+	else:
+		_failed += 1
+		printerr("  [FAIL] ", label, (" — " + detail) if detail != "" else "")
+
+func _count_bad_quats(ap: AnimationPlayer) -> int:
+	var bad := 0
+	for aname in ap.get_animation_list():
+		var anim := ap.get_animation(aname)
+		for ti in anim.get_track_count():
+			if anim.track_get_type(ti) != Animation.TYPE_ROTATION_3D:
+				continue
+			for ki in anim.track_get_key_count(ti):
+				var q: Quaternion = anim.track_get_key_value(ti, ki)
+				var l := q.length()
+				if not is_finite(l) or l < 0.9 or l > 1.1:
+					bad += 1
+	return bad
+
+func _init() -> void:
+	print("=== ELDENMINI AUTOMATED RIG, ANIMATION & SCENE QA SUITE ===")
+	var err := change_scene_to_file("res://scenes/main.tscn")
+	_check("Main scene loads cleanly", err == OK, "err=%d" % err)
+	if err != OK:
+		quit(1)
+		return
+
+	await process_frame
+	await process_frame
+	await physics_frame
+
+	var main := root.get_node_or_null("Main")
+	_check("Main node exists", main != null)
+	var player := main.get_node_or_null("Player")
+	var boss := main.get_node_or_null("Boss")
+	var hud := main.get_node_or_null("HUD")
+	var world_env: WorldEnvironment = main.get_node_or_null("WorldEnvironment")
+	_check("Core nodes present (Player, Boss, HUD, WorldEnvironment)", player != null and boss != null and hud != null and world_env != null)
+
+	# 1. Skybox & Environment Check
+	if world_env and world_env.environment:
+		var env := world_env.environment
+		_check("Volcanic Skybox active (background_mode=BG_SKY)", env.background_mode == Environment.BG_SKY and env.sky != null)
+
+	# 2. HUD Non-Overlap Check
+	var player_bars: Control = hud.get_node_or_null("PlayerBars")
+	var boss_box: Control = hud.get_node_or_null("BossContainer")
+	if player_bars and boss_box:
+		var r_p := player_bars.get_global_rect()
+		var r_b := boss_box.get_global_rect()
+		_check("HUD BossContainer does NOT overlap PlayerBars", not r_p.intersects(r_b), "player=%s boss=%s" % [str(r_p), str(r_b)])
+
+	# 3. Player Skeleton, Real Elden Ring Animations & Equipment Check
+	var visual: Node3D = player.get_node("Visual")
+	visual.rotation.y = 0.0
+	var sk: Skeleton3D = visual.find_child("Skeleton3D", true, false)
+	var ap: AnimationPlayer = visual.find_child("AnimationPlayer", true, false)
+	_check("Player Skeleton3D & AnimationPlayer found", sk != null and ap != null)
+
+	if sk and ap:
+		var required_clips := ["idle", "walk", "run", "sprint", "roll", "attack"]
+		var missing := []
+		for c in required_clips:
+			if not ap.has_animation(c):
+				missing.append(c)
+		_check("All 6 real Elden Ring player clips baked", missing.is_empty(), "missing=%s" % str(missing))
+		var bad_q := _count_bad_quats(ap)
+		_check("Player animations have 0 corrupted quaternions", bad_q == 0, "bad_q=%d" % bad_q)
+
+		# Verify idle upright posture, forward toes (-Z), true anatomical hands (L=-X, R=+X)
+		ap.play("idle", 0.0)
+		ap.seek(0.0, true)
+		await process_frame
+		var pelvis := sk.get_bone_global_pose(sk.find_bone("Pelvis")).origin
+		var l_foot := sk.get_bone_global_pose(sk.find_bone("L_Foot")).origin
+		var l_toe := sk.get_bone_global_pose(sk.find_bone("L_Toe0")).origin
+		var r_foot := sk.get_bone_global_pose(sk.find_bone("R_Foot")).origin
+		var r_toe := sk.get_bone_global_pose(sk.find_bone("R_Toe0")).origin
+		var l_weap := sk.get_bone_global_pose(sk.find_bone("L_Weapon")).origin
+		var r_weap := sk.get_bone_global_pose(sk.find_bone("R_Weapon")).origin
+		_check("Idle Pelvis upright (~0.935m)", pelvis.y > 0.85 and pelvis.y < 1.05, "pelvis=%s" % str(pelvis))
+		_check("Left foot/toe anatomically -X & pointing forward (-Z)", l_foot.x < -0.10 and l_toe.z < l_foot.z - 0.08, "L_Foot=%s L_Toe=%s" % [str(l_foot), str(l_toe)])
+		_check("Right foot/toe anatomically +X & pointing forward (-Z)", r_foot.x > 0.10 and r_toe.z < r_foot.z - 0.06, "R_Foot=%s R_Toe=%s" % [str(r_foot), str(r_toe)])
+		_check("True anatomical hands (L_Weapon -X, R_Weapon +X)", l_weap.x < -0.20 and r_weap.x > 0.20, "L=%s R=%s" % [str(l_weap), str(r_weap)])
+
+		# Verify Weapon & Shield world directions
+		var ba_r: BoneAttachment3D = sk.get_node_or_null("RightWeaponAttachment")
+		var ba_l: BoneAttachment3D = sk.get_node_or_null("LeftWeaponAttachment")
+		_check("Equipment attached to true anatomical bones (R_Weapon & L_Weapon)", ba_r != null and ba_r.bone_name == "R_Weapon" and ba_l != null and ba_l.bone_name == "L_Weapon")
+		if ba_r and ba_r.get_child_count() > 0:
+			var wp: Node3D = ba_r.get_child(0)
+			var tip_dir := (wp.global_transform.basis * Vector3(0, 0, 1)).normalized()
+			_check("Serpent-Hunter tip (+Z) points forward & slightly up", tip_dir.z < -0.85 and tip_dir.y > 0.05, "tip_dir=%s" % str(tip_dir))
+		if ba_l and ba_l.get_child_count() > 0:
+			var sp: Node3D = ba_l.get_child(0)
+			var sh_face := (sp.global_transform.basis * Vector3(0, 1, 0)).normalized()
+			var sh_up := (sp.global_transform.basis * Vector3(0, 0, 1)).normalized()
+			_check("Crucible Shield stands upright (+Z->Up) with horn facing forward (+Y->-Z)", sh_up.y > 0.90 and sh_face.z < -0.75, "face=%s up=%s" % [str(sh_face), str(sh_up)])
+
+		# Verify Real Roll (360-deg somersault inversion)
+		ap.play("roll", 0.0)
+		ap.seek(0.40, true)
+		await process_frame
+		var r_pe := sk.get_bone_global_pose(sk.find_bone("Pelvis")).origin
+		var r_hd := sk.get_bone_global_pose(sk.find_bone("Head")).origin
+		_check("Real Elden Ring 360-deg Roll inverts Head below Pelvis @ 0.40s", r_hd.y < r_pe.y, "Pelvis.y=%.2f Head.y=%.2f" % [r_pe.y, r_hd.y])
+
+		# Verify Real Great Spear Attack Lunge
+		ap.play("attack", 0.0)
+		ap.seek(0.30, true)
+		await process_frame
+		var rh_wind := sk.get_bone_global_pose(sk.find_bone("R_Hand")).origin.z
+		ap.seek(0.78, true)
+		await process_frame
+		var rh_apex := sk.get_bone_global_pose(sk.find_bone("R_Hand")).origin.z
+		_check("Real Great Spear R1 thrusts forward >= 0.75m", (rh_wind - rh_apex) >= 0.75 and rh_apex < -0.45, "windZ=%.2f apexZ=%.2f" % [rh_wind, rh_apex])
+
+	# 4. Boss (Rykard) Animation Check
+	var boss_ap: AnimationPlayer = boss.find_child("BossAnimPlayer", true, false)
+	_check("Rykard BossAnimPlayer present", boss_ap != null)
+	if boss_ap:
+		var boss_bad_q := _count_bad_quats(boss_ap)
+		_check("Rykard Havok animations have 0 corrupted quaternions", boss_bad_q == 0 and boss_ap.get_animation_list().size() >= 4, "clips=%d bad_q=%d" % [boss_ap.get_animation_list().size(), boss_bad_q])
+
+	print("=== SUMMARY: %d PASSED, %d FAILED ===" % [_passed, _failed])
+	quit(0 if _failed == 0 else 1)

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://gsermrv47if"
-path="res://.godot/imported/crucible_knight_AM_M_2110_a.png-d00d5b03c4c506dd3a3bce8d83085c86.ctex"
+path.s3tc="res://.godot/imported/crucible_knight_AM_M_2110_a.png-d00d5b03c4c506dd3a3bce8d83085c86.s3tc.ctex"
+path.etc2="res://.godot/imported/crucible_knight_AM_M_2110_a.png-d00d5b03c4c506dd3a3bce8d83085c86.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b11bf7849753c5c6fd9720b9b4fb1a1e"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/crucible_knight_AM_M_2110_a.png"
-dest_files=["res://.godot/imported/crucible_knight_AM_M_2110_a.png-d00d5b03c4c506dd3a3bce8d83085c86.ctex"]
+dest_files=["res://.godot/imported/crucible_knight_AM_M_2110_a.png-d00d5b03c4c506dd3a3bce8d83085c86.s3tc.ctex", "res://.godot/imported/crucible_knight_AM_M_2110_a.png-d00d5b03c4c506dd3a3bce8d83085c86.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

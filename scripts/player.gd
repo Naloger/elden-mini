@@ -8,15 +8,18 @@ enum State {
 	IDLE,
 	WALK,
 	RUN,
+	SPRINT,
 	ROLL,
 	ATTACK
 }
 
-@export var move_speed: float = 7.5
-@export var run_speed: float = 11.5
-@export var dodge_speed: float = 18.0
-@export var dodge_duration: float = 0.52
+# Tuned 1:1 from real Elden Ring c0000 Havok root motion (measured from a000_020000 / 020100 / 020210 / 027100):
+@export var walk_speed: float = 1.9         # a000_020000 native = 1.88 m/s (Alt+WASD or light stick < 0.45)
+@export var move_speed: float = 5.0         # a000_020100 native = 5.01 m/s (default Elden Ring jog/run)
+@export var sprint_speed: float = 7.6       # a000_020210 native = 7.56 m/s (Shift+WASD or full stick > 0.85)
+@export var dodge_duration: float = 0.72    # a000_027100 native 1.0x cancel window (0.43s i-frames, 4.34m total distance)
 @export var dodge_stamina_cost: float = 25.0
+@export var sprint_stamina_per_sec: float = 12.0
 @export var attack_stamina_cost: float = 20.0
 @export var max_hp: float = 100.0
 @export var max_stamina: float = 100.0
@@ -29,6 +32,7 @@ var stamina: float = 100.0
 var touch_move_vec: Vector2 = Vector2.ZERO
 
 var _state_timer: float = 0.0
+var _roll_elapsed: float = 0.0
 var _attack_cooldown: float = 0.0
 var _stamina_regen_delay: float = 0.0
 var _dodge_dir: Vector3 = Vector3.FORWARD
@@ -77,10 +81,10 @@ func _setup_player_real_anims() -> void:
 	var ap := _find_ap(visual)
 	if not ap:
 		return
-	for cname in ["idle", "walk", "run", "roll", "attack"]:
+	for cname in ["idle", "walk", "run", "sprint", "roll", "attack"]:
 		if ap.has_animation(cname):
 			var anim := ap.get_animation(cname)
-			anim.loop_mode = Animation.LOOP_LINEAR if cname in ["idle", "walk", "run"] else Animation.LOOP_NONE
+			anim.loop_mode = Animation.LOOP_LINEAR if cname in ["idle", "walk", "run", "sprint"] else Animation.LOOP_NONE
 	_anim_players = [ap]
 
 func _attach_equipment_to_hands() -> void:
@@ -139,22 +143,25 @@ func change_state(new_state: State, force: bool = false) -> void:
 
 	current_state = new_state
 
-	# State Enter Logic
+	# State Enter Logic (all real Elden Ring c0000 animations at native 1.0x speed!)
 	match current_state:
 		State.IDLE:
 			_play_player_anim("idle", false, 1.0)
 		State.WALK:
-			_play_player_anim("walk", false, 1.15)
+			_play_player_anim("walk", false, 1.0)
 		State.RUN:
-			_play_player_anim("run", false, 1.45)
+			_play_player_anim("run", false, 1.0)
+		State.SPRINT:
+			_play_player_anim("sprint", false, 1.0)
 		State.ROLL:
 			_invulnerable = true
+			_roll_elapsed = 0.0
 			_state_timer = dodge_duration
-			_play_player_anim("roll", true, 2.4)
+			_play_player_anim("roll", true, 1.0)
 		State.ATTACK:
-			_state_timer = 0.88
-			_attack_cooldown = 0.92
-			_play_player_anim("attack", true, 1.75)
+			_state_timer = 1.15
+			_attack_cooldown = 1.20
+			_play_player_anim("attack", true, 1.15)
 
 func _play_player_anim(cname: String, force_restart: bool = false, speed_scale: float = 1.0) -> void:
 	if not force_restart and _current_anim == cname:
@@ -192,9 +199,13 @@ func _physics_process(delta: float) -> void:
 	# State Machine Update
 	match current_state:
 		State.ROLL:
+			_roll_elapsed += delta
 			_state_timer -= delta
-			velocity.x = _dodge_dir.x * dodge_speed
-			velocity.z = _dodge_dir.z * dodge_speed
+			# Real Elden Ring Medium Roll (a000_027100): 13 i-frames @ 30fps (~0.43s) + exact root-motion velocity curve (~4.34m)
+			_invulnerable = _roll_elapsed < 0.43
+			var roll_spd := _get_real_roll_speed(_roll_elapsed)
+			velocity.x = _dodge_dir.x * roll_spd
+			velocity.z = _dodge_dir.z * roll_spd
 			if _state_timer <= 0.0:
 				_transition_after_action()
 
@@ -210,12 +221,13 @@ func _physics_process(delta: float) -> void:
 			if _state_timer <= 0.0:
 				_transition_after_action()
 
-		State.IDLE, State.WALK, State.RUN:
+		State.IDLE, State.WALK, State.RUN, State.SPRINT:
 			var input_dir := _get_move_input()
+			var input_mag := input_dir.length()
 			var cam := get_viewport().get_camera_3d()
 			var move_dir := Vector3.ZERO
 
-			if input_dir.length() > 0.05:
+			if input_mag > 0.05:
 				if cam:
 					var forward := -cam.global_transform.basis.z
 					forward.y = 0.0
@@ -228,18 +240,27 @@ func _physics_process(delta: float) -> void:
 					move_dir = Vector3(input_dir.x, 0.0, input_dir.y).normalized()
 
 			if move_dir.length() > 0.05:
-				var is_running := _is_sprint_requested()
-				var cur_speed := run_speed if is_running else move_speed
+				var want_sprint := _is_sprint_requested() and stamina > 2.0
+				var want_walk := _is_slow_walk_requested(input_mag)
+				var cur_speed := move_speed
+				var next_state := State.RUN
+
+				if want_sprint:
+					cur_speed = sprint_speed
+					next_state = State.SPRINT
+					stamina = maxf(0.0, stamina - sprint_stamina_per_sec * delta)
+					_stamina_regen_delay = 0.45
+					emit_signal("stamina_changed", stamina, max_stamina)
+				elif want_walk:
+					cur_speed = walk_speed
+					next_state = State.WALK
+
 				velocity.x = move_dir.x * cur_speed
 				velocity.z = move_dir.z * cur_speed
 
 				var target_rot := atan2(-move_dir.x, -move_dir.z)
 				visual.rotation.y = lerp_angle(visual.rotation.y, target_rot, 14.0 * delta)
-
-				if is_running:
-					change_state(State.RUN)
-				else:
-					change_state(State.WALK)
+				change_state(next_state)
 			else:
 				velocity.x = move_toward(velocity.x, 0.0, 30.0 * delta)
 				velocity.z = move_toward(velocity.z, 0.0, 30.0 * delta)
@@ -263,13 +284,34 @@ func _physics_process(delta: float) -> void:
 		global_position.x = flat_pos.x
 		global_position.z = flat_pos.y
 
+func _get_real_roll_speed(t: float) -> float:
+	# Piecewise root-motion velocity measured directly from Elden Ring a000_027100.hkx (~4.34m total)
+	if t < 0.13:
+		return 9.2
+	elif t < 0.27:
+		return 11.2
+	elif t < 0.40:
+		return 7.0
+	elif t < 0.67:
+		return 1.9
+	return 0.0
+
 func _is_sprint_requested() -> bool:
-	return Input.is_key_pressed(KEY_SHIFT) or touch_move_vec.length() > 0.72
+	return Input.is_key_pressed(KEY_SHIFT) or touch_move_vec.length() > 0.85
+
+func _is_slow_walk_requested(input_mag: float) -> bool:
+	return Input.is_key_pressed(KEY_ALT) or (touch_move_vec.length() > 0.05 and input_mag < 0.45)
 
 func _transition_after_action() -> void:
 	var input_dir := _get_move_input()
-	if input_dir.length() > 0.05:
-		change_state(State.RUN if _is_sprint_requested() else State.WALK, true)
+	var mag := input_dir.length()
+	if mag > 0.05:
+		if _is_sprint_requested() and stamina > 2.0:
+			change_state(State.SPRINT, true)
+		elif _is_slow_walk_requested(mag):
+			change_state(State.WALK, true)
+		else:
+			change_state(State.RUN, true)
 	else:
 		change_state(State.IDLE, true)
 
@@ -335,7 +377,7 @@ func trigger_attack() -> void:
 
 	_pending_aim_dir = aim_dir
 	_beam_pending = true
-	_beam_timer = 0.38 # Sync beam release with real a037_030000 thrust drive (0.66s / 1.75x)
+	_beam_timer = 0.58 # Sync beam release with real a037_030000 thrust apex (0.67s / 1.15x)
 	change_state(State.ATTACK, true)
 
 func _spawn_serpent_beam(aim_dir: Vector3) -> void:

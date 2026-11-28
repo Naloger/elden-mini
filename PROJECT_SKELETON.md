@@ -12,7 +12,7 @@
 | Framework / Engine | Godot `4.7.2-stable` (Mobile renderer, GLES/Vulkan mobile compatible) |
 | Architecture style | Single-scene 3D boss-rush, explicit enum State Machines, signal-driven HUD |
 | Plugins | `godot_mcp_server`, `godot_state_charts`, `panku_console` |
-| Build / test commands | `Godot_v4.7.2-stable_win64_console.exe --headless --path . --quit-after 120` |
+| Build / test commands | Headless QA gate: `Godot_v4.7.2-stable_win64_console.exe --headless --path . -s res://tools/verify_rig_and_anims.gd`; Visual QA: `... --path . -s res://tools/capture_visual_qa.gd` |
 | Key conventions | Pure static meshes for weapons/shields; real Elden Ring `c0000`/`c4710` Havok NLA animations; right-handed X-reflected `c0000_Armature` (`R_Weapon`=Right, `L_Weapon`=Left) |
 
 ---
@@ -63,7 +63,11 @@ dev/
 │   └── inspect_rykard.gd                   # Utility script for inspecting Rykard skeleton/bones
 ├── shaders/
 │   ├── volcano_floor.gdshader              # Basalt volcanic arena floor with glowing magma cracks
-│   └── lava.gdshader                       # Animated glowing magma lake / lava pool shader
+│   ├── lava.gdshader                       # Animated glowing magma lake / lava pool shader
+│   └── volcano_sky.gdshader                # Procedural Volcano Manor caldera skybox shader
+├── tools/
+│   ├── verify_rig_and_anims.gd             # Permanent headless automated rig/anim/HUD/skybox QA test (19 assertions)
+│   └── capture_visual_qa.gd                # Permanent Vulkan 8-view Visual QA screenshot harness (.agents/artifacts/visual_qa/)
 ├── assets/
 │   ├── crucible_knight.glb                 # Player armor (29 meshes, c0000_Armature, 5 clean NLA animations)
 │   ├── serpent_hunter.glb                  # Pure static Serpent-Hunter spear mesh (WP_A_0935)
