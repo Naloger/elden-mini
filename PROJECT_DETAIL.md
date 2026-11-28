@@ -26,6 +26,7 @@
 
 | Folder | Responsibility | Last looked |
 |:---|:---|:---|
+| `docs/AnimationSheets/` | AI-readable 3D animation breakdown specs, signed bone-axis contracts, F-curve charts, and kinematic verification gates (`AnimationTemplate.md`) | 2026-11-28 |
 | `scenes/` | Godot `.tscn` scenes (`main.tscn` master boss arena and `rykard_props.tscn` prop cluster) | 2026-11-28 |
 | `scripts/` | Core GDScript gameplay logic: player FSM, Rykard boss AI/bones, camera, projectiles, HUD | 2026-11-28 |
 | `shaders/` | Mobile-compatible `.gdshader` files for glowing volcanic floor cracks and animated lava | 2026-11-28 |

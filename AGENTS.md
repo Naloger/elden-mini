@@ -40,6 +40,7 @@ Each page is self-contained. Read them in this priority before running commands 
 - **Persist before it is lost**: durable technical discoveries (bone axes, asset IDs, shader fixes, export gotchas) go to `.agents/memory/` (`experiments/`, `logs/`, `research/`). Transient outputs go to `.agents/artifacts/`.
 - **Verify headlessly before committing**: run Godot headless smoke verification (`--headless --path . --quit-after 120`) after scene/script/asset edits.
 - **Conventions**: see `NAMING.md` for naming rules across `.agents/` and Godot (`scripts/`, `scenes/`, `shaders/`, `assets/`).
+- **3D Animation Changes**: ALWAYS read/use `docs/AnimationSheets/AnimationTemplate.md` before modifying any rig bone, keyframe, or NLA track so coordinate spaces and signed bone axes are never inverted.
 
 ## See also
 
