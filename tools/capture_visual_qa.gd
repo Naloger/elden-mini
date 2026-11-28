@@ -42,8 +42,9 @@ func _reset_scene_state() -> void:
 	_boss.scale = Vector3.ONE
 	_boss.visible = true
 
-	# Reset HUD to clean full-bar combat defaults
+	# Reset HUD to clean full-bar combat defaults (dismiss Start Menu unless hud_preset == "start_menu")
 	if _hud:
+		_hud.start_game(true)
 		_hud.end_overlay.visible = false
 		_hud.player_hp_bar.max_value = 100.0
 		_hud.player_hp_bar.value = 100.0
@@ -139,6 +140,8 @@ func _apply_hud_preset(preset: String) -> void:
 			_hud.end_label.text = "DEMIGOD FELLED"
 			_hud.end_label.modulate = Color(0.95, 0.82, 0.35)
 			_hud.end_overlay.visible = true
+		"start_menu":
+			_hud.show_start_menu()
 
 func _stitch_contact_sheet(images: Array[Image], cols: int, rows: int) -> Image:
 	if images.size() == 1 and cols == 1 and rows == 1:

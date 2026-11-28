@@ -53,7 +53,11 @@ func _init() -> void:
 		var env := world_env.environment
 		_check("Volcanic Skybox active (background_mode=BG_SKY)", env.background_mode == Environment.BG_SKY and env.sky != null)
 
-	# 2. HUD Non-Overlap Check
+	# 2. Start Game Menu & HUD Non-Overlap Check
+	var start_ov: Control = hud.get_node_or_null("StartOverlay")
+	_check("Start Game Menu boots visible with combat paused", start_ov != null and start_ov.visible and not boss.combat_active and not player.combat_active)
+	hud.start_game(true)
+	await process_frame
 	var player_bars: Control = hud.get_node_or_null("PlayerBars")
 	var boss_box: Control = hud.get_node_or_null("BossContainer")
 	var actions_box: Control = hud.get_node_or_null("TouchControls/Actions")
@@ -63,7 +67,7 @@ func _init() -> void:
 		_check("HUD BossContainer does NOT overlap PlayerBars", not r_p.intersects(r_b), "player=%s boss=%s" % [str(r_p), str(r_b)])
 		if actions_box:
 			var r_a := actions_box.get_global_rect()
-			_check("HUD Actions (RUN/DODGE/ATTACK) do NOT overlap BossContainer", not r_a.intersects(r_b), "actions=%s boss=%s" % [str(r_a), str(r_b)])
+			_check("HUD Actions (RUN/JUMP/SERPENT HUNT/DODGE/ATTACK) do NOT overlap BossContainer", not r_a.intersects(r_b), "actions=%s boss=%s" % [str(r_a), str(r_b)])
 
 	# 3. Player Skeleton, Real Elden Ring Animations & Equipment Check
 	var visual: Node3D = player.get_node("Visual")
@@ -137,6 +141,9 @@ func _init() -> void:
 	if boss_ap:
 		var boss_bad_q := _count_bad_quats(boss_ap)
 		_check("Rykard Havok animations have 0 corrupted quaternions", boss_bad_q == 0 and boss_ap.get_animation_list().size() >= 4, "clips=%d bad_q=%d" % [boss_ap.get_animation_list().size(), boss_bad_q])
+		var bt_in := boss_ap.get_blend_time("idle", "atk_1")
+		var bt_out := boss_ap.get_blend_time("atk_1", "idle")
+		_check("Rykard smooth crossfade blend times configured (no snap pops)", bt_in >= 0.45 and bt_out >= 0.65, "in=%.2fs out=%.2fs" % [bt_in, bt_out])
 		if boss_sk and boss_ap.has_animation("idle") and boss_ap.has_animation("atk_1"):
 			boss_ap.play("idle", 0.0)
 			boss_ap.seek(0.0, true)

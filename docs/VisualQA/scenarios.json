@@ -505,6 +505,28 @@
           "cam_look_rel": [0.0, 0.92, 0.0]
         }
       ]
+    },
+    {
+      "id": "11_start_menu",
+      "title": "Elden Ring Live-3D Start Game Title Menu Overlay",
+      "grid": [1, 1],
+      "checklist": [
+        "Ornate Great Rune crest, ELDEN MINI title, RYKARD subtitle, START GAME button & controls legend sit centered over live volcanic arena",
+        "Combat HP/Stamina/Boss bars and mobile touch buttons stay hidden while on Start Menu"
+      ],
+      "frames": [
+        {
+          "label": "Start Game Menu",
+          "player_anim": "idle",
+          "player_time": 0.0,
+          "boss_anim": "idle",
+          "boss_time": 0.0,
+          "hud_preset": "start_menu",
+          "cam_mode": "player_rel",
+          "cam_pos": [2.2, 4.8, 9.0],
+          "cam_look_world": [0.0, 3.0, -14.0]
+        }
+      ]
     }
   ]
 }

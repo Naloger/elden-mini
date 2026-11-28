@@ -42,6 +42,7 @@ var hp: float = 100.0
 var stamina: float = 100.0
 var touch_move_vec: Vector2 = Vector2.ZERO
 var touch_sprint_held: bool = false
+var combat_active: bool = false # Paused while Start Game title menu is open!
 
 var _state_timer: float = 0.0
 var _roll_elapsed: float = 0.0
@@ -224,7 +225,7 @@ func _play_player_anim(cname: String, force_restart: bool = false, speed_scale: 
 			ap.play(cname, 0.10, speed_scale)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _dead:
+	if _dead or not combat_active:
 		return
 	if event.is_action_pressed("ui_accept") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE):
 		trigger_dodge()
@@ -240,7 +241,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		trigger_special_attack()
 
 func _physics_process(delta: float) -> void:
-	if _dead:
+	if _dead or not combat_active:
 		return
 
 	_attack_cooldown = maxf(0.0, _attack_cooldown - delta)
@@ -438,9 +439,14 @@ func _face_boss_snap() -> void:
 			var fdir := flat.normalized()
 			visual.rotation.y = atan2(-fdir.x, -fdir.z)
 
+func _vibrate_mobile(ms: int) -> void:
+	if OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios"):
+		Input.vibrate_handheld(ms)
+
 func trigger_dodge() -> void:
-	if _dead or current_state in [State.ROLL, State.JUMP] or stamina < dodge_stamina_cost:
+	if _dead or not combat_active or current_state in [State.ROLL, State.JUMP] or stamina < dodge_stamina_cost:
 		return
+	_vibrate_mobile(20)
 	stamina -= dodge_stamina_cost
 	_stamina_regen_delay = 0.55
 	emit_signal("stamina_changed", stamina, max_stamina)
@@ -463,9 +469,10 @@ func trigger_dodge() -> void:
 	change_state(State.ROLL, true)
 
 func trigger_jump() -> void:
-	# Authentic Elden Ring Jump (a000_026001 + a000_026020): preserves horizontal run/sprint momentum & vaults shockwaves!
-	if _dead or current_state in [State.ROLL, State.ATTACK, State.SPECIAL_ATTACK, State.JUMP] or stamina < jump_stamina_cost:
+	# Authentic Elden Ring Jump (a000_202000/202020/202100): preserves horizontal run/sprint momentum & vaults shockwaves!
+	if _dead or not combat_active or current_state in [State.ROLL, State.ATTACK, State.SPECIAL_ATTACK, State.JUMP] or stamina < jump_stamina_cost:
 		return
+	_vibrate_mobile(18)
 	stamina -= jump_stamina_cost
 	_stamina_regen_delay = 0.45
 	emit_signal("stamina_changed", stamina, max_stamina)
@@ -490,8 +497,9 @@ func trigger_jump() -> void:
 
 func trigger_attack() -> void:
 	# Standard Close-Range Great Spear R1 Thrust (requires getting close to Rykard!)
-	if _dead or current_state in [State.ROLL, State.ATTACK, State.SPECIAL_ATTACK, State.JUMP] or _attack_cooldown > 0.0 or stamina < attack_stamina_cost:
+	if _dead or not combat_active or current_state in [State.ROLL, State.ATTACK, State.SPECIAL_ATTACK, State.JUMP] or _attack_cooldown > 0.0 or stamina < attack_stamina_cost:
 		return
+	_vibrate_mobile(22)
 	stamina -= attack_stamina_cost
 	_stamina_regen_delay = 0.55
 	emit_signal("stamina_changed", stamina, max_stamina)
@@ -500,8 +508,9 @@ func trigger_attack() -> void:
 
 func trigger_special_attack() -> void:
 	# Great-Serpent Hunt Ash of War (a788_040000): colossal wind-lance attached to the spear!
-	if _dead or current_state in [State.ROLL, State.ATTACK, State.SPECIAL_ATTACK, State.JUMP] or _attack_cooldown > 0.0 or stamina < special_stamina_cost:
+	if _dead or not combat_active or current_state in [State.ROLL, State.ATTACK, State.SPECIAL_ATTACK, State.JUMP] or _attack_cooldown > 0.0 or stamina < special_stamina_cost:
 		return
+	_vibrate_mobile(40)
 	stamina -= special_stamina_cost
 	_stamina_regen_delay = 0.85
 	emit_signal("stamina_changed", stamina, max_stamina)

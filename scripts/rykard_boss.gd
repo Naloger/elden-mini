@@ -84,6 +84,7 @@ const TAE_ATK3_CAST_TIME := 1.133
 
 var _proj_fired: bool = false
 var _last_anim_state: State = State.IDLE
+var combat_active: bool = false # Paused on Start Game menu until player enters the arena!
 
 func _ready() -> void:
 	add_to_group("boss")
@@ -142,6 +143,17 @@ func _setup_real_animations() -> void:
 		if anim:
 			lib.add_animation(cname, anim)
 	_anim_player.add_animation_library("", lib)
+	# Configure silky-smooth crossfades between idle and all 4 Havok attacks (NEVER call .stop() which snaps bones!)
+	_anim_player.playback_default_blend_time = 0.45
+	for atk_c in ["atk_0", "atk_1", "atk_2", "atk_3"]:
+		if _anim_player.has_animation("idle") and _anim_player.has_animation(atk_c):
+			# atk_1 / atk_2 are combo follow-ups in c4710 whose frame 0 starts forward-low -> use 0.58s ease-in!
+			var enter_blend := 0.58 if (atk_c == "atk_1" or atk_c == "atk_2") else 0.38
+			_anim_player.set_blend_time("idle", atk_c, enter_blend)
+			_anim_player.set_blend_time(atk_c, "idle", 0.75)
+		for atk_b in ["atk_0", "atk_1", "atk_2", "atk_3"]:
+			if atk_c != atk_b and _anim_player.has_animation(atk_c) and _anim_player.has_animation(atk_b):
+				_anim_player.set_blend_time(atk_c, atk_b, 0.50)
 	if _anim_player.has_animation("idle"):
 		_anim_player.play("idle")
 
@@ -223,9 +235,10 @@ func _set_bone_offset(idx: int, euler: Vector3, weight: float = 1.0) -> void:
 	_skel.set_bone_pose_rotation(idx, cur_q.slerp(target_q, weight))
 
 func _animate_skeleton(delta: float) -> void:
-	# Real Elden Ring Havok animations are driven by _anim_player (restarted cleanly on attack entry to stay locked to c4710.tae!)
+	# Real Elden Ring Havok animations driven by _anim_player with continuous crossfades (ZERO .stop() pops!)
 	if _anim_player and _anim_player.has_animation("idle"):
 		var target_clip := "idle"
+		var target_speed := 1.0
 		match state:
 			State.P1_BITE_LUNGE, State.P1_MULTI_BITE:
 				target_clip = "atk_0" if _anim_player.has_animation("atk_0") else "idle"
@@ -235,13 +248,33 @@ func _animate_skeleton(delta: float) -> void:
 				target_clip = "atk_2" if _anim_player.has_animation("atk_2") else "idle"
 			State.P1_MAGMA_SPIT, State.P2_RYKARDS_RANCOR, State.P2_RAIN_OF_SKULLS:
 				target_clip = "atk_3" if _anim_player.has_animation("atk_3") else "idle"
+			State.RECOVER:
+				# Hold the attack's natural follow-through during the first half of RECOVER, then blend smoothly to idle!
+				var rec_elapsed := _state_duration - _state_timer
+				if rec_elapsed < 0.45 and _anim_player.current_animation.begins_with("atk_"):
+					target_clip = _anim_player.current_animation
+				else:
+					target_clip = "idle"
+			State.STAGGERED:
+				target_clip = "idle"
+				target_speed = 0.35
+
 		var state_changed := (state != _last_anim_state)
 		_last_anim_state = state
-		if state_changed and target_clip != "idle":
-			_anim_player.stop()
-			_anim_player.play(target_clip, 0.15)
+
+		if state_changed and target_clip != "idle" and state != State.RECOVER:
+			var enter_blend := 0.58 if (target_clip == "atk_1" or target_clip == "atk_2") else 0.38
+			if _anim_player.current_animation == target_clip:
+				# Smoothly restart same attack clip from 0 without snapping to rest pose
+				_anim_player.play("idle", 0.12)
+				_anim_player.play(target_clip, enter_blend)
+			else:
+				_anim_player.play(target_clip, enter_blend)
 		elif _anim_player.current_animation != target_clip:
-			_anim_player.play(target_clip, 0.25)
+			var out_blend := 0.75 if target_clip == "idle" else 0.45
+			_anim_player.play(target_clip, out_blend, target_speed)
+		else:
+			_anim_player.speed_scale = lerpf(_anim_player.speed_scale, target_speed, clampf(delta * 6.0, 0.0, 1.0))
 		return
 
 	var blend := clampf(delta * 9.0, 0.0, 1.0)
@@ -360,6 +393,8 @@ func _physics_process(delta: float) -> void:
 
 	_sway_time += delta
 	_animate_skeleton(delta)
+	if not combat_active:
+		return
 	_state_timer -= delta
 
 	match state:

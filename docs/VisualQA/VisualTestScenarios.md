@@ -22,11 +22,11 @@ powershell -ExecutionPolicy Bypass -File tools/run_all_qa.ps1 -UpdateBaseline
 
 ---
 
-## Senaryo Kataloğu (10 Senaryo / 44 İnceleme Karesi)
+## Senaryo Kataloğu (11 Senaryo / 45 İnceleme Karesi)
 
 | ID | Düzen | Kare Sayısı | Neyi Doğrular? |
 |:---|:---|:---|:---|
-| `01_arena_gameplay` | `1x1` | 1 | Genel oynanış kamerası, gerçek Elden Ring HUD (Great Rune, HP/Stamina/Boss barları, `RUN`/`JUMP`/`SERPENT HUNT`/`DODGE`/`ATTACK` çakışmasız), oyuncuya dönük yükseltilmiş Rykard |
+| `01_arena_gameplay` | `1x1` | 1 | Genel oynanış kamerası, gerçek Elden Ring HUD (Great Rune, HP/Stamina/Boss barları, dairesel mobil joystick, `MENU` butonu, `RUN`/`JUMP`/`SERPENT HUNT`/`DODGE`/`ATTACK` çakışmasız), oyuncuya dönük yükseltilmiş Rykard |
 | `02_sky_cavern_wide` | `1x1` | 1 | Volkanik kaldera skybox bulut/ufuk parlaması, sisin gökyüzünü boğmaması, `RykardCavernMap` zincir ve kafesleri |
 | `03_knight_360_turnaround` | `2x2` | 4 | Şövalyenin 4 açıdan (ön-sol, arka-sağ, sol kalkan profili, sağ mızrak profili) 360° kontrolü: bronz DDS dokular, ileri bakan ayak uçları, dikey kalkan, ileri-yukarı mızrak |
 | `04_locomotion_gears` | `3x2` | 6 | Gerçek Elden Ring `walk` (`1.9 m/s`), `run` (`5.0 m/s`) ve `sprint` (`7.6 m/s`) animasyonlarının yan yana 6 karelik karşılaştırması; diz bükülme yönü ve ekipman takibi |
@@ -36,6 +36,7 @@ powershell -ExecutionPolicy Bypass -File tools/run_all_qa.ps1 -UpdateBaseline
 | `08_hud_states` | `2x2` | 4 | Dinamik HUD durumları: 5'li aksiyon butonları, Düşük HP/Stamina + altın hasar izi, Faz 2 (`RYKARD, LORD OF BLASPHEMY`), `YOU DIED`, `DEMIGOD FELLED` |
 | `09_great_serpent_hunt_special` | `3x2` | 6 | Gerçek Great-Serpent Hunt (`a788_040000`, SwordArt `1188`) özel saldırısı: çömelip mızrağı göğe kaldırarak etrafında rüzgar ışını toplayan, ardından fırlatılmadan mızrağa bağlı şekilde Rykard'a (~30m) saplanıp sönen dev rüzgar mızrağı |
 | `10_jump_progression` | `3x2` | 6 | Gerçek Elden Ring `NewJump` (`a000_202000` Standing Jump, `a000_202020` Running Jump, `a000_202100` Jump Land): doğal sıçrama, diz çekiş zirvesi (`1.18m`), iniş ve diz büküşlü toparlanma |
+| `11_start_menu` | `1x1` | 1 | Canlı 3B volkanik arena üzerinde Elden Ring temalı `START GAME` başlangıç menüsü (Great Rune, kızıl banner, kontrol rehberi, savaş HUD'u gizli) |
 
 ---
 

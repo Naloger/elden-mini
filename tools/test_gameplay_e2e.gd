@@ -36,6 +36,12 @@ func _init() -> void:
 	var hud := main.get_node("HUD")
 	var boss_name_lbl: Label = hud.get_node("BossContainer/BossName")
 
+	# 0. Verify Start Game Menu gates combat cleanly until START GAME is pressed!
+	_assert("Game boots on Start Menu with combat paused", hud.start_overlay != null and hud.start_overlay.visible and not player.combat_active and not boss.combat_active)
+	hud.start_game(true)
+	await _step_physics(2)
+	_assert("start_game() dismisses Start Menu & activates Player + Boss combat", not hud.start_overlay.visible and player.combat_active and boss.combat_active)
+
 	# Pause boss attacks while testing player locomotion & roll isolation
 	boss.set_physics_process(false)
 
