@@ -22,7 +22,7 @@ powershell -ExecutionPolicy Bypass -File tools/run_all_qa.ps1 -UpdateBaseline
 
 ---
 
-## Senaryo Kataloğu (11 Senaryo / 45 İnceleme Karesi)
+## Senaryo Kataloğu (12 Senaryo / 49 İnceleme Karesi)
 
 | ID | Düzen | Kare Sayısı | Neyi Doğrular? |
 |:---|:---|:---|:---|
@@ -37,6 +37,7 @@ powershell -ExecutionPolicy Bypass -File tools/run_all_qa.ps1 -UpdateBaseline
 | `09_great_serpent_hunt_special` | `3x2` | 6 | Gerçek Great-Serpent Hunt (`a788_040000`, SwordArt `1188`) özel saldırısı: çömelip mızrağı göğe kaldırarak etrafında rüzgar ışını toplayan, ardından fırlatılmadan mızrağa bağlı şekilde Rykard'a (~30m) saplanıp sönen dev rüzgar mızrağı |
 | `10_jump_progression` | `3x2` | 6 | Gerçek Elden Ring `NewJump` (`a000_202000` Standing Jump, `a000_202020` Running Jump, `a000_202100` Jump Land): doğal sıçrama, diz çekiş zirvesi (`1.18m`), iniş ve diz büküşlü toparlanma |
 | `11_start_menu` | `1x1` | 1 | Canlı 3B volkanik arena üzerinde Elden Ring temalı `START GAME` başlangıç menüsü (Great Rune, kızıl banner, kontrol rehberi, savaş HUD'u gizli) |
+| `12_rykard_phase2_cinematic_and_sword` | `2x2` | 4 | Faz 1 kılıç gizliliği, Faz 2 oyun içi sinematik (letterbox + Elden Ring altyazısı + `SKIP`), sağ el Blasphemous Blade kabza yakın çekimi ve gerçek `a001_003002` Faz 2 kılıç saldırısı |
 
 ---
 

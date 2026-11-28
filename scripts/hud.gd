@@ -19,6 +19,12 @@ var _great_rune_crest: TextureRect = null
 var start_overlay: ColorRect = null
 var start_btn: Button = null
 var menu_btn: Button = null
+var cinematic_overlay: Control = null
+var cinematic_subtitle_label: Label = null
+var cinematic_title_label: Label = null
+var cinematic_skip_btn: Button = null
+var _cinematic_active: bool = false
+var _cinematic_elapsed: float = 0.0
 
 @onready var player_bars: VBoxContainer = $PlayerBars
 @onready var player_hp_bar: ProgressBar = $PlayerBars/HPBar
@@ -64,6 +70,7 @@ func _ready() -> void:
 	_style_circular_joystick()
 	_style_end_banner()
 	_setup_pause_menu_button()
+	_build_cinematic_overlay()
 	_build_start_menu()
 	_apply_mobile_safe_area()
 
@@ -93,6 +100,10 @@ func _ready() -> void:
 	if _boss:
 		_boss.hp_changed.connect(_on_boss_hp)
 		_boss.phase_changed.connect(_on_boss_phase)
+		if _boss.has_signal("phase2_cinematic_started"):
+			_boss.phase2_cinematic_started.connect(_on_phase2_cinematic_started)
+		if _boss.has_signal("phase2_cinematic_finished"):
+			_boss.phase2_cinematic_finished.connect(_on_phase2_cinematic_finished)
 		_boss.staggered.connect(_on_boss_staggered)
 		_boss.died.connect(_on_boss_died)
 
@@ -240,6 +251,128 @@ func _build_start_menu() -> void:
 	hint.add_theme_constant_override("shadow_offset_y", 1)
 	vbox.add_child(hint)
 
+func _build_cinematic_overlay() -> void:
+	cinematic_overlay = Control.new()
+	cinematic_overlay.name = "CinematicOverlay"
+	cinematic_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cinematic_overlay.mouse_filter = Control.MOUSE_FILTER_PASS
+	cinematic_overlay.visible = false
+	add_child(cinematic_overlay)
+
+	# Classic 2.39:1 widescreen black letterbox bars
+	var top_bar := ColorRect.new()
+	top_bar.name = "TopLetterbox"
+	top_bar.color = Color(0.0, 0.0, 0.0, 0.96)
+	top_bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	top_bar.offset_bottom = 86.0
+	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cinematic_overlay.add_child(top_bar)
+
+	cinematic_title_label = Label.new()
+	cinematic_title_label.name = "CinematicTitle"
+	cinematic_title_label.text = "RYKARD, LORD OF BLASPHEMY"
+	cinematic_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cinematic_title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cinematic_title_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cinematic_title_label.add_theme_font_size_override("font_size", 22)
+	cinematic_title_label.add_theme_color_override("font_color", Color(0.92, 0.78, 0.46, 0.95))
+	cinematic_title_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.95))
+	cinematic_title_label.add_theme_constant_override("shadow_offset_x", 2)
+	cinematic_title_label.add_theme_constant_override("shadow_offset_y", 2)
+	cinematic_title_label.visible = false
+	top_bar.add_child(cinematic_title_label)
+
+	var bot_bar := ColorRect.new()
+	bot_bar.name = "BottomLetterbox"
+	bot_bar.color = Color(0.0, 0.0, 0.0, 0.96)
+	bot_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bot_bar.offset_top = -96.0
+	bot_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cinematic_overlay.add_child(bot_bar)
+
+	cinematic_subtitle_label = Label.new()
+	cinematic_subtitle_label.name = "SubtitleLabel"
+	cinematic_subtitle_label.text = "\"Mmm... Very well.\""
+	cinematic_subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cinematic_subtitle_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cinematic_subtitle_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cinematic_subtitle_label.offset_left = 140.0
+	cinematic_subtitle_label.offset_right = -140.0
+	cinematic_subtitle_label.add_theme_font_size_override("font_size", 23)
+	cinematic_subtitle_label.add_theme_color_override("font_color", Color(0.95, 0.89, 0.74, 1.0))
+	cinematic_subtitle_label.add_theme_color_override("font_shadow_color", Color(0.02, 0.01, 0.01, 0.98))
+	cinematic_subtitle_label.add_theme_constant_override("shadow_offset_x", 2)
+	cinematic_subtitle_label.add_theme_constant_override("shadow_offset_y", 2)
+	bot_bar.add_child(cinematic_subtitle_label)
+
+	cinematic_skip_btn = Button.new()
+	cinematic_skip_btn.name = "SkipCinematicBtn"
+	cinematic_skip_btn.text = "SKIP"
+	cinematic_skip_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	cinematic_skip_btn.offset_left = -124.0
+	cinematic_skip_btn.offset_top = -70.0
+	cinematic_skip_btn.offset_right = -24.0
+	cinematic_skip_btn.offset_bottom = -24.0
+	cinematic_skip_btn.add_theme_font_size_override("font_size", 16)
+	_style_action_slot_button(cinematic_skip_btn)
+	cinematic_skip_btn.pressed.connect(skip_cinematic)
+	cinematic_overlay.add_child(cinematic_skip_btn)
+
+func _on_phase2_cinematic_started() -> void:
+	_cinematic_active = true
+	_cinematic_elapsed = 0.0
+	if _player:
+		_player.combat_active = false
+		_player.touch_move_vec = Vector2.ZERO
+		_player.touch_sprint_held = false
+	_set_combat_hud_visible(false)
+	if cinematic_overlay:
+		cinematic_overlay.visible = true
+	if cinematic_title_label:
+		cinematic_title_label.visible = false
+	if cinematic_subtitle_label:
+		cinematic_subtitle_label.text = "\"Mmm... Very well.\""
+	if not _cam:
+		_cam = get_tree().get_first_node_in_group("boss_camera")
+	if _cam and _cam.has_method("start_phase2_cinematic"):
+		_cam.start_phase2_cinematic()
+
+func _on_phase2_cinematic_finished() -> void:
+	_cinematic_active = false
+	if cinematic_overlay:
+		cinematic_overlay.visible = false
+	if not _cam:
+		_cam = get_tree().get_first_node_in_group("boss_camera")
+	if _cam and _cam.has_method("end_cinematic"):
+		_cam.end_cinematic()
+	if _game_started:
+		if _player:
+			_player.combat_active = true
+		_set_combat_hud_visible(true)
+	if boss_name_label:
+		boss_name_label.text = "RYKARD, LORD OF BLASPHEMY"
+
+func skip_cinematic() -> void:
+	if _boss and _boss.has_method("skip_phase2_cinematic"):
+		_boss.skip_phase2_cinematic()
+
+func show_cinematic_preview(subtitle_text: String, show_title: bool = true) -> void:
+	_set_combat_hud_visible(false)
+	if start_overlay:
+		start_overlay.visible = false
+	if cinematic_overlay:
+		cinematic_overlay.visible = true
+	if cinematic_subtitle_label:
+		cinematic_subtitle_label.text = subtitle_text
+	if cinematic_title_label:
+		cinematic_title_label.visible = show_title
+
+func hide_cinematic_preview() -> void:
+	if cinematic_overlay:
+		cinematic_overlay.visible = false
+	if _game_started:
+		_set_combat_hud_visible(true)
+
 func _setup_pause_menu_button() -> void:
 	menu_btn = Button.new()
 	menu_btn.name = "MenuBtn"
@@ -316,6 +449,18 @@ func _apply_mobile_safe_area() -> void:
 			menu_btn.offset_right -= right_pad
 
 func _process(delta: float) -> void:
+	if _cinematic_active:
+		_cinematic_elapsed += delta
+		if cinematic_subtitle_label:
+			if _cinematic_elapsed < 2.2:
+				cinematic_subtitle_label.text = "\"Mmm... Very well.\""
+			elif _cinematic_elapsed < 4.4:
+				cinematic_subtitle_label.text = "\"You... join the Serpent King, as family...\""
+			else:
+				cinematic_subtitle_label.text = "\"Together, we will devour the very gods!\""
+		if cinematic_title_label:
+			cinematic_title_label.visible = (_cinematic_elapsed >= 3.6)
+
 	# Smooth golden delayed damage trail drain (authentic Elden Ring feedback)
 	if _player_hp_trail and player_hp_bar:
 		_player_hp_trail.max_value = player_hp_bar.max_value
@@ -456,8 +601,11 @@ func _style_end_banner() -> void:
 	end_overlay.move_child(banner, 0)
 
 func _input(event: InputEvent) -> void:
-	# Keyboard shortcuts for Start Menu & Pause
+	# Keyboard shortcuts for Start Menu, Cinematic Skip & Pause
 	if event is InputEventKey and event.pressed and not event.echo:
+		if _cinematic_active and (event.keycode == KEY_SPACE or event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_ESCAPE):
+			skip_cinematic()
+			return
 		if not _game_started and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER):
 			start_game(false)
 			return
@@ -465,7 +613,7 @@ func _input(event: InputEvent) -> void:
 			show_start_menu()
 			return
 
-	if not _game_started or not joy_base or not _player:
+	if _cinematic_active or not _game_started or not joy_base or not _player:
 		return
 
 	var vp_size := get_viewport().get_visible_rect().size

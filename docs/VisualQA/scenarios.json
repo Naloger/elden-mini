@@ -527,6 +527,62 @@
           "cam_look_world": [0.0, 3.0, -14.0]
         }
       ]
+    },
+    {
+      "id": "12_rykard_phase2_cinematic_and_sword",
+      "title": "Rykard Phase 1 Sword Hide, Phase 2 In-Game Cinematic & Blasphemous Blade Hand Grip (4 Panels)",
+      "grid": [2, 2],
+      "checklist": [
+        "Panel 1 (Phase 1 God-Devouring Serpent): Blasphemous Blade meshes (#00#) are cleanly HIDDEN (zero floating sword)",
+        "Panel 2 (Phase 2 In-Game Cinematic): 2.39:1 black letterbox bars, RYKARD, LORD OF BLASPHEMY header, Elden Ring subtitle, SKIP button, awakened torso & blazing Blasphemous Blade",
+        "Panel 3 (Right Hand Sword Grip Close-Up): Blasphemous Blade hilt sits gripped inside Rykard's right hand palm/fingers with zero detached floating gap",
+        "Panel 4 (Phase 2 Blasphemous Blade Attack): Real a001_003002 (p2_atk_2) swing with glowing writhing crimson arms & Taker's Flames pillars"
+      ],
+      "frames": [
+        {
+          "label": "Phase 1 Serpent (Blade Hidden)",
+          "boss_phase": 1,
+          "boss_anim": "idle",
+          "boss_time": 0.0,
+          "boss_pos": [0.0, 0.0, -24.0],
+          "cam_mode": "world",
+          "cam_pos": [4.0, 6.2, 5.5],
+          "cam_look_world": [0.0, 5.5, -18.0]
+        },
+        {
+          "label": "Phase 2 In-Game Cinematic",
+          "boss_phase": 2,
+          "boss_anim": "p2_idle",
+          "boss_time": 0.0,
+          "boss_pos": [0.0, 0.0, -24.0],
+          "vfx_preset": "rykard_flames",
+          "hud_preset": "phase2_cinematic",
+          "cam_mode": "boss_cinematic_t",
+          "cinematic_t": 5.2
+        },
+        {
+          "label": "Right Hand Sword Grip Close-Up",
+          "boss_phase": 2,
+          "boss_anim": "p2_idle",
+          "boss_time": 0.0,
+          "boss_pos": [0.0, 0.0, -24.0],
+          "hud_preset": "phase2",
+          "cam_mode": "boss_sword_closeup",
+          "cam_pos": [3.2, 1.8, 7.2]
+        },
+        {
+          "label": "Phase 2 Sword Attack + Taker's Flames",
+          "boss_phase": 2,
+          "boss_anim": "p2_atk_2",
+          "boss_time": 1.35,
+          "boss_pos": [0.0, 0.0, -24.0],
+          "vfx_preset": "rykard_flames",
+          "hud_preset": "phase2",
+          "cam_mode": "world",
+          "cam_pos": [6.5, 6.2, 6.5],
+          "cam_look_world": [1.5, 5.0, -16.0]
+        }
+      ]
     }
   ]
 }

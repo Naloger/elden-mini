@@ -154,11 +154,15 @@ func _init() -> void:
 	await _step_physics(165)
 	_assert("Great-Serpent Hunt lance hits Rykard from 22m & dissipates off spear", boss.hp <= boss_hp_spec - 200.0 and player.weapon_pivot.get_node_or_null("GreatSerpentHuntLance") == null and player.current_state == player.State.IDLE, "boss_hp=%.1f -> %.1f state=%d" % [boss_hp_spec, boss.hp, player.current_state])
 
-	# 6. Test Boss Phase 2 Transition & HUD BossName update
+	# 6. Test Boss Phase 2 In-Game Cinematic, Skip & Blasphemous Blade Reveal
+	_assert("Phase 1 keeps Blasphemous Blade hidden before transition", not boss.is_blasphemous_blade_visible())
 	boss.take_damage(boss.max_hp * 0.50)
 	await _step_physics(2)
-	_assert("Boss transitions to Phase 2 below 55% HP", boss.phase == 2, "phase=%d hp=%.1f" % [boss.phase, boss.hp])
-	_assert("HUD updates BossName on Phase 2", boss_name_lbl.text.to_upper().contains("RYKARD"), "label=%s" % boss_name_lbl.text)
+	_assert("Boss enters Phase 2 & triggers PHASE2_CINEMATIC below 55% HP", boss.phase == 2 and boss.state == boss.State.PHASE2_CINEMATIC, "phase=%d state=%d hp=%.1f" % [boss.phase, boss.state, boss.hp])
+	_assert("Phase 2 cinematic shows letterbox overlay & pauses player safely", hud.cinematic_overlay != null and hud.cinematic_overlay.visible and not player.combat_active)
+	hud.skip_cinematic()
+	await _step_physics(2)
+	_assert("Skipping cinematic reveals Blasphemous Blade, restores player combat & updates HUD to RYKARD", not hud.cinematic_overlay.visible and player.combat_active and boss.is_blasphemous_blade_visible() and boss.state == boss.State.IDLE and boss_name_lbl.text.to_upper().contains("RYKARD"), "blade=%s state=%d label=%s" % [str(boss.is_blasphemous_blade_visible()), boss.state, boss_name_lbl.text])
 
 	# 7. Test Arena Clamping (Player <= 40.0m, Boss <= 34.0m)
 	boss.set_physics_process(true)

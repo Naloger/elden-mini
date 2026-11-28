@@ -134,13 +134,20 @@ func _init() -> void:
 		var rh_apex := sk.get_bone_global_pose(sk.find_bone("R_Hand")).origin.z
 		_check("Real Great Spear R1 thrusts forward >= 0.75m", (rh_wind - rh_apex) >= 0.75 and rh_apex < -0.45, "windZ=%.2f apexZ=%.2f" % [rh_wind, rh_apex])
 
-	# 4. Boss (Rykard) Animation & Ground Clearance Check
+	# 4. Boss (Rykard) Animation, Phase 1/2 Sword Mask & Ground Clearance Check
 	var boss_ap: AnimationPlayer = boss.find_child("BossAnimPlayer", true, false)
 	var boss_sk: Skeleton3D = boss.find_child("Skeleton3D", true, false)
-	_check("Rykard BossAnimPlayer present", boss_ap != null)
+	var cin_ov: Control = hud.get_node_or_null("CinematicOverlay")
+	_check("Rykard BossAnimPlayer & HUD CinematicOverlay present", boss_ap != null and cin_ov != null and not cin_ov.visible)
+	_check("Phase 1 God-Devouring Serpent hides Blasphemous Blade meshes", not boss.is_blasphemous_blade_visible())
 	if boss_ap:
 		var boss_bad_q := _count_bad_quats(boss_ap)
-		_check("Rykard Havok animations have 0 corrupted quaternions", boss_bad_q == 0 and boss_ap.get_animation_list().size() >= 4, "clips=%d bad_q=%d" % [boss_ap.get_animation_list().size(), boss_bad_q])
+		var req_boss_clips := ["idle", "atk_0", "atk_1", "atk_2", "atk_3", "p2_idle", "p2_atk_0", "p2_atk_1", "p2_atk_2", "p2_atk_3"]
+		var missing_boss := []
+		for bc in req_boss_clips:
+			if not boss_ap.has_animation(bc):
+				missing_boss.append(bc)
+		_check("All 10 real Rykard Phase 1 + Phase 2 Havok clips loaded with 0 corrupted quaternions", boss_bad_q == 0 and missing_boss.is_empty(), "clips=%d missing=%s bad_q=%d" % [boss_ap.get_animation_list().size(), str(missing_boss), boss_bad_q])
 		var bt_in := boss_ap.get_blend_time("idle", "atk_1")
 		var bt_out := boss_ap.get_blend_time("atk_1", "idle")
 		_check("Rykard smooth crossfade blend times configured (no snap pops)", bt_in >= 0.45 and bt_out >= 0.65, "in=%.2fs out=%.2fs" % [bt_in, bt_out])
@@ -158,6 +165,16 @@ func _init() -> void:
 			var atk1_h21 := (boss_sk.global_transform * boss_sk.get_bone_global_pose(boss_sk.find_bone("Head21")).origin).y
 			_check("Rykard stands above arena floor (not sunk underground)", idle_h21 > 4.0 and atk1_h21 > 0.5, "idle_H21.y=%.2f atk1_H21.y=%.2f" % [idle_h21, atk1_h21])
 			_check("Rykard faces Player (+Z): Head & Nose in front, Tail behind", idle_h21_pos.z > boss.global_position.z + 4.0 and idle_nose_pos.z > idle_h21_pos.z + 1.5 and idle_tail_pos.z < boss.global_position.z - 10.0, "bossZ=%.1f headZ=%.1f noseZ=%.1f tailZ=%.1f" % [boss.global_position.z, idle_h21_pos.z, idle_nose_pos.z, idle_tail_pos.z])
+
+			# Phase 2 reveal & Blasphemous Blade grip check
+			boss.set_phase_visuals(2)
+			boss_ap.play("p2_idle", 0.0)
+			boss_ap.seek(0.0, true)
+			await process_frame
+			var pts: Dictionary = boss.get_cinematic_focus_points()
+			var grip_dist: float = (pts["hand_r"] as Vector3).distance_to(pts["sword"] as Vector3)
+			var p2_h11_y: float = (pts["head11"] as Vector3).y
+			_check("Phase 2 reveals Blasphemous Blade gripped in Right Hand & raises Head11", boss.is_blasphemous_blade_visible() and grip_dist <= 1.05 and p2_h11_y > 8.5, "visible=%s grip_dist=%.2fm head11.y=%.2fm" % [str(boss.is_blasphemous_blade_visible()), grip_dist, p2_h11_y])
 
 	print("=== SUMMARY: %d PASSED, %d FAILED ===" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

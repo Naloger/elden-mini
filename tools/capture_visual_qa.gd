@@ -41,9 +41,13 @@ func _reset_scene_state() -> void:
 	_boss.rotation = Vector3.ZERO
 	_boss.scale = Vector3.ONE
 	_boss.visible = true
+	if _boss.has_method("set_phase_visuals"):
+		_boss.set_phase_visuals(1)
 
 	# Reset HUD to clean full-bar combat defaults (dismiss Start Menu unless hud_preset == "start_menu")
 	if _hud:
+		if _hud.has_method("hide_cinematic_preview"):
+			_hud.hide_cinematic_preview()
 		_hud.start_game(true)
 		_hud.end_overlay.visible = false
 		_hud.player_hp_bar.max_value = 100.0
@@ -142,6 +146,8 @@ func _apply_hud_preset(preset: String) -> void:
 			_hud.end_overlay.visible = true
 		"start_menu":
 			_hud.show_start_menu()
+		"phase2_cinematic":
+			_hud.show_cinematic_preview("\"Together, we will devour the very gods!\"", true)
 
 func _stitch_contact_sheet(images: Array[Image], cols: int, rows: int) -> Image:
 	if images.size() == 1 and cols == 1 and rows == 1:
@@ -266,6 +272,10 @@ func _init() -> void:
 				_player_ap.seek(p_time, true)
 				_player_ap.pause()
 
+			var b_phase: int = int(f.get("boss_phase", 1))
+			if _boss.has_method("set_phase_visuals"):
+				_boss.set_phase_visuals(b_phase)
+
 			var b_anim: String = str(f.get("boss_anim", "idle"))
 			var b_time: float = float(f.get("boss_time", 0.0))
 			if _boss_ap and _boss_ap.has_animation(b_anim):
@@ -278,20 +288,36 @@ func _init() -> void:
 			if f.has("hud_preset"):
 				_apply_hud_preset(str(f["hud_preset"]))
 
+			await process_frame
+
 			var cam_mode: String = str(f.get("cam_mode", "player_rel"))
 			var ppos: Vector3 = _player.global_position
 			var cpos := _vec3(f.get("cam_pos", [0.0, 4.4, 7.6]))
-			if cam_mode == "player_rel":
+			if cam_mode == "boss_cinematic_t" and _cam.has_method("_apply_cinematic_pose"):
+				_cam._apply_cinematic_pose(float(f.get("cinematic_t", 4.8)), 0.016, true)
+			elif cam_mode == "boss_sword_closeup" and _boss.has_method("get_cinematic_focus_points"):
+				var pts: Dictionary = _boss.get_cinematic_focus_points()
+				var hand_p: Vector3 = pts["hand_r"]
+				var sw_p: Vector3 = pts["sword"]
+				var mid: Vector3 = hand_p.lerp(sw_p, 0.5)
+				_cam.global_position = mid + cpos
+				_cam.look_at(mid + Vector3(0.0, 0.8, 0.0), Vector3.UP)
+			elif cam_mode == "player_rel":
 				_cam.global_position = ppos + cpos
+				if f.has("cam_look_world"):
+					_cam.look_at(_vec3(f["cam_look_world"]), Vector3.UP)
+				elif f.has("cam_look_rel"):
+					_cam.look_at(ppos + _vec3(f["cam_look_rel"]), Vector3.UP)
+				else:
+					_cam.look_at(ppos + Vector3(0.0, 1.0, 0.0), Vector3.UP)
 			else:
 				_cam.global_position = cpos
-
-			if f.has("cam_look_world"):
-				_cam.look_at(_vec3(f["cam_look_world"]), Vector3.UP)
-			elif f.has("cam_look_rel"):
-				_cam.look_at(ppos + _vec3(f["cam_look_rel"]), Vector3.UP)
-			else:
-				_cam.look_at(ppos + Vector3(0.0, 1.0, 0.0), Vector3.UP)
+				if f.has("cam_look_world"):
+					_cam.look_at(_vec3(f["cam_look_world"]), Vector3.UP)
+				elif f.has("cam_look_rel"):
+					_cam.look_at(ppos + _vec3(f["cam_look_rel"]), Vector3.UP)
+				else:
+					_cam.look_at(ppos + Vector3(0.0, 1.0, 0.0), Vector3.UP)
 
 			await process_frame
 			await RenderingServer.frame_post_draw

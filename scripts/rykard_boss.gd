@@ -2,6 +2,8 @@ extends CharacterBody3D
 
 signal hp_changed(current: float, max_hp: float)
 signal phase_changed(phase: int)
+signal phase2_cinematic_started
+signal phase2_cinematic_finished
 signal staggered
 signal died
 
@@ -13,6 +15,7 @@ enum State {
 	P1_MAGMA_SPIT,
 	P1_BODY_SLAM,
 	P1_SERPENT_SWEEP,
+	PHASE2_CINEMATIC,
 	P2_TAKERS_FLAMES,
 	P2_SWORD_COMBO,
 	P2_RYKARDS_RANCOR,
@@ -47,6 +50,10 @@ var _combo_step: int = 0
 
 var _skel: Skeleton3D = null
 var _anim_player: AnimationPlayer = null
+var _sword_meshes: Array[MeshInstance3D] = []
+var _sword_light: OmniLight3D = null
+var _sword_visible: bool = false
+var _cinematic_blade_revealed: bool = false
 var _spine_bones: Array[int] = []
 var _arm_l_bone: int = -1
 var _arm_r_bone: int = -1
@@ -96,6 +103,7 @@ func _ready() -> void:
 		telegraph_ring.visible = false
 
 	_setup_model_and_skeleton(model_pivot)
+	set_blasphemous_blade_visible(false, false)
 	emit_signal("hp_changed", hp, max_hp)
 
 func _setup_model_and_skeleton(root: Node) -> void:
@@ -104,6 +112,8 @@ func _setup_model_and_skeleton(root: Node) -> void:
 	for child in root.get_children():
 		if child is MeshInstance3D:
 			var mi := child as MeshInstance3D
+			if mi.name in ["mesh[4]", "mesh[5]", "mesh[6]", "mesh[7]"]:
+				_sword_meshes.append(mi)
 			if mi.mesh:
 				for s in range(mi.mesh.get_surface_count()):
 					var m := mi.get_active_material(s)
@@ -115,8 +125,81 @@ func _setup_model_and_skeleton(root: Node) -> void:
 		elif child is Skeleton3D and _skel == null:
 			_skel = child as Skeleton3D
 			_cache_bones()
+			_setup_sword_light()
 			_setup_real_animations()
 		_setup_model_and_skeleton(child)
+
+func _setup_sword_light() -> void:
+	if not _skel or _sword_bone == -1:
+		return
+	var ba := BoneAttachment3D.new()
+	ba.name = "BlasphemousBladeLightAnchor"
+	ba.bone_name = "R_Sword1"
+	_skel.add_child(ba)
+	_sword_light = OmniLight3D.new()
+	_sword_light.name = "BlasphemousBladeLight"
+	_sword_light.light_color = Color(1.0, 0.32, 0.06)
+	_sword_light.light_energy = 5.5
+	_sword_light.omni_range = 14.0
+	_sword_light.position = Vector3(0.0, 4.0, 0.0)
+	_sword_light.visible = false
+	ba.add_child(_sword_light)
+
+func set_blasphemous_blade_visible(show_blade: bool, ignite: bool = true) -> void:
+	_sword_visible = show_blade
+	for mi in _sword_meshes:
+		if not is_instance_valid(mi):
+			continue
+		mi.visible = show_blade
+		if show_blade and mi.mesh:
+			var is_writhing_arms := (mi.name != "mesh[4]")
+			for s in range(mi.mesh.get_surface_count()):
+				var mat := mi.get_surface_override_material(s)
+				if mat is StandardMaterial3D:
+					var sm := mat as StandardMaterial3D
+					if ignite:
+						sm.emission_enabled = true
+						if is_writhing_arms:
+							sm.emission = Color(0.95, 0.20, 0.03)
+							sm.emission_energy_multiplier = 1.65
+						else:
+							sm.emission = Color(0.90, 0.34, 0.06)
+							sm.emission_energy_multiplier = 0.85
+							sm.metallic = 0.42
+							sm.roughness = 0.48
+					else:
+						sm.emission_enabled = false
+	if _sword_light and is_instance_valid(_sword_light):
+		_sword_light.visible = show_blade and ignite
+
+func set_phase_visuals(target_phase: int) -> void:
+	phase = target_phase
+	set_blasphemous_blade_visible(phase >= 2, phase >= 2)
+
+func is_blasphemous_blade_visible() -> bool:
+	return _sword_visible
+
+func get_cinematic_focus_points() -> Dictionary:
+	var h11_world := global_position + Vector3(0.0, 9.5, 2.0)
+	var h21_world := global_position + Vector3(0.0, 11.0, 1.0)
+	var hand_world := global_position + Vector3(7.0, 5.0, 3.0)
+	var sword_world := global_position + Vector3(7.5, 5.2, 3.5)
+	if _skel:
+		if _head11_bone != -1:
+			h11_world = _skel.global_transform * _skel.get_bone_global_pose(_head11_bone).origin
+		if _head_bone != -1:
+			h21_world = _skel.global_transform * _skel.get_bone_global_pose(_head_bone).origin
+		if _hand_r_bone != -1:
+			hand_world = _skel.global_transform * _skel.get_bone_global_pose(_hand_r_bone).origin
+		if _sword_bone != -1:
+			sword_world = _skel.global_transform * _skel.get_bone_global_pose(_sword_bone).origin
+	return {
+		"head11": h11_world,
+		"head21": h21_world,
+		"hand_r": hand_world,
+		"sword": sword_world,
+		"root": global_position
+	}
 
 func _setup_real_animations() -> void:
 	if not _skel:
@@ -136,6 +219,11 @@ func _setup_real_animations() -> void:
 		"atk_1": ["res://assets/anims/rykard/a000_003001.glb", false],
 		"atk_2": ["res://assets/anims/rykard/a000_003002.glb", false],
 		"atk_3": ["res://assets/anims/rykard/a000_003003.glb", false],
+		"p2_idle": ["res://assets/anims/rykard/a001_000020.glb", true],
+		"p2_atk_0": ["res://assets/anims/rykard/a001_003000.glb", false],
+		"p2_atk_1": ["res://assets/anims/rykard/a001_003001.glb", false],
+		"p2_atk_2": ["res://assets/anims/rykard/a001_003002.glb", false],
+		"p2_atk_3": ["res://assets/anims/rykard/a001_003003.glb", false],
 	}
 	for cname in clip_map.keys():
 		var info: Array = clip_map[cname]
@@ -143,17 +231,30 @@ func _setup_real_animations() -> void:
 		if anim:
 			lib.add_animation(cname, anim)
 	_anim_player.add_animation_library("", lib)
-	# Configure silky-smooth crossfades between idle and all 4 Havok attacks (NEVER call .stop() which snaps bones!)
+	# Configure silky-smooth crossfades between idle and all Havok attacks (NEVER call .stop() which snaps bones!)
 	_anim_player.playback_default_blend_time = 0.45
-	for atk_c in ["atk_0", "atk_1", "atk_2", "atk_3"]:
+	var p1_atks := ["atk_0", "atk_1", "atk_2", "atk_3"]
+	for atk_c in p1_atks:
 		if _anim_player.has_animation("idle") and _anim_player.has_animation(atk_c):
-			# atk_1 / atk_2 are combo follow-ups in c4710 whose frame 0 starts forward-low -> use 0.58s ease-in!
 			var enter_blend := 0.58 if (atk_c == "atk_1" or atk_c == "atk_2") else 0.38
 			_anim_player.set_blend_time("idle", atk_c, enter_blend)
 			_anim_player.set_blend_time(atk_c, "idle", 0.75)
-		for atk_b in ["atk_0", "atk_1", "atk_2", "atk_3"]:
+		for atk_b in p1_atks:
 			if atk_c != atk_b and _anim_player.has_animation(atk_c) and _anim_player.has_animation(atk_b):
 				_anim_player.set_blend_time(atk_c, atk_b, 0.50)
+	var p2_atks := ["p2_atk_0", "p2_atk_1", "p2_atk_2", "p2_atk_3"]
+	for atk_c in p2_atks:
+		if _anim_player.has_animation("p2_idle") and _anim_player.has_animation(atk_c):
+			var enter_blend := 0.55 if (atk_c == "p2_atk_1" or atk_c == "p2_atk_2") else 0.42
+			_anim_player.set_blend_time("p2_idle", atk_c, enter_blend)
+			_anim_player.set_blend_time(atk_c, "p2_idle", 0.75)
+		for atk_b in p2_atks:
+			if atk_c != atk_b and _anim_player.has_animation(atk_c) and _anim_player.has_animation(atk_b):
+				_anim_player.set_blend_time(atk_c, atk_b, 0.50)
+	if _anim_player.has_animation("idle") and _anim_player.has_animation("p2_idle"):
+		_anim_player.set_blend_time("idle", "p2_idle", 0.85)
+	if _anim_player.has_animation("idle") and _anim_player.has_animation("p2_atk_3"):
+		_anim_player.set_blend_time("idle", "p2_atk_3", 0.85)
 	if _anim_player.has_animation("idle"):
 		_anim_player.play("idle")
 
@@ -237,41 +338,58 @@ func _set_bone_offset(idx: int, euler: Vector3, weight: float = 1.0) -> void:
 func _animate_skeleton(delta: float) -> void:
 	# Real Elden Ring Havok animations driven by _anim_player with continuous crossfades (ZERO .stop() pops!)
 	if _anim_player and _anim_player.has_animation("idle"):
-		var target_clip := "idle"
+		var idle_clip := "p2_idle" if (phase >= 2 and _anim_player.has_animation("p2_idle")) else "idle"
+		var target_clip := idle_clip
 		var target_speed := 1.0
 		match state:
+			State.PHASE2_CINEMATIC:
+				var cin_elapsed := _state_duration - _state_timer
+				if cin_elapsed < 2.35 and _anim_player.has_animation("p2_atk_3"):
+					target_clip = "p2_atk_3"
+					target_speed = 0.85
+				else:
+					target_clip = idle_clip
+					target_speed = 1.0
 			State.P1_BITE_LUNGE, State.P1_MULTI_BITE:
-				target_clip = "atk_0" if _anim_player.has_animation("atk_0") else "idle"
-			State.P1_SERPENT_SWEEP, State.P2_SWORD_COMBO:
-				target_clip = "atk_1" if _anim_player.has_animation("atk_1") else "idle"
-			State.P1_BODY_SLAM, State.P2_TAKERS_FLAMES:
-				target_clip = "atk_2" if _anim_player.has_animation("atk_2") else "idle"
-			State.P1_MAGMA_SPIT, State.P2_RYKARDS_RANCOR, State.P2_RAIN_OF_SKULLS:
-				target_clip = "atk_3" if _anim_player.has_animation("atk_3") else "idle"
+				target_clip = "atk_0" if _anim_player.has_animation("atk_0") else idle_clip
+			State.P1_SERPENT_SWEEP:
+				target_clip = "atk_1" if _anim_player.has_animation("atk_1") else idle_clip
+			State.P1_BODY_SLAM:
+				target_clip = "atk_2" if _anim_player.has_animation("atk_2") else idle_clip
+			State.P1_MAGMA_SPIT:
+				target_clip = "atk_3" if _anim_player.has_animation("atk_3") else idle_clip
+			State.P2_SWORD_COMBO:
+				var combo_clip := "p2_atk_0" if (_attack_idx % 2 == 1) else "p2_atk_1"
+				target_clip = combo_clip if _anim_player.has_animation(combo_clip) else ("atk_1" if _anim_player.has_animation("atk_1") else idle_clip)
+			State.P2_TAKERS_FLAMES:
+				target_clip = "p2_atk_2" if _anim_player.has_animation("p2_atk_2") else ("atk_2" if _anim_player.has_animation("atk_2") else idle_clip)
+			State.P2_RYKARDS_RANCOR, State.P2_RAIN_OF_SKULLS:
+				target_clip = "p2_atk_3" if _anim_player.has_animation("p2_atk_3") else ("atk_3" if _anim_player.has_animation("atk_3") else idle_clip)
 			State.RECOVER:
 				# Hold the attack's natural follow-through during the first half of RECOVER, then blend smoothly to idle!
 				var rec_elapsed := _state_duration - _state_timer
-				if rec_elapsed < 0.45 and _anim_player.current_animation.begins_with("atk_"):
-					target_clip = _anim_player.current_animation
+				var cur_a := _anim_player.current_animation
+				if rec_elapsed < 0.45 and (cur_a.begins_with("atk_") or cur_a.begins_with("p2_atk_")):
+					target_clip = cur_a
 				else:
-					target_clip = "idle"
+					target_clip = idle_clip
 			State.STAGGERED:
-				target_clip = "idle"
+				target_clip = idle_clip
 				target_speed = 0.35
 
 		var state_changed := (state != _last_anim_state)
 		_last_anim_state = state
 
-		if state_changed and target_clip != "idle" and state != State.RECOVER:
-			var enter_blend := 0.58 if (target_clip == "atk_1" or target_clip == "atk_2") else 0.38
+		if state_changed and target_clip != idle_clip and state != State.RECOVER:
+			var enter_blend := 0.85 if state == State.PHASE2_CINEMATIC else (0.58 if (target_clip.ends_with("atk_1") or target_clip.ends_with("atk_2")) else 0.40)
 			if _anim_player.current_animation == target_clip:
 				# Smoothly restart same attack clip from 0 without snapping to rest pose
-				_anim_player.play("idle", 0.12)
-				_anim_player.play(target_clip, enter_blend)
+				_anim_player.play(idle_clip, 0.12)
+				_anim_player.play(target_clip, enter_blend, target_speed)
 			else:
-				_anim_player.play(target_clip, enter_blend)
+				_anim_player.play(target_clip, enter_blend, target_speed)
 		elif _anim_player.current_animation != target_clip:
-			var out_blend := 0.75 if target_clip == "idle" else 0.45
+			var out_blend := 0.75 if target_clip == idle_clip else 0.45
 			_anim_player.play(target_clip, out_blend, target_speed)
 		else:
 			_anim_player.speed_scale = lerpf(_anim_player.speed_scale, target_speed, clampf(delta * 6.0, 0.0, 1.0))
@@ -478,6 +596,17 @@ func _physics_process(delta: float) -> void:
 					_melee_hit_done = true
 			if _state_timer <= 0.0:
 				_set_state(State.RECOVER, 1.1)
+
+		State.PHASE2_CINEMATIC:
+			_face_player(delta, 3.0)
+			var cin_elapsed := _state_duration - _state_timer
+			if not _cinematic_blade_revealed and cin_elapsed >= 2.35:
+				_cinematic_blade_revealed = true
+				set_blasphemous_blade_visible(true, true)
+				_shake_camera(0.75)
+				_spawn_cinematic_eruption()
+			if _state_timer <= 0.0:
+				_finish_phase2_cinematic()
 
 		State.P2_RYKARDS_RANCOR:
 			var elapsed := _state_duration - _state_timer
@@ -785,8 +914,69 @@ func _spawn_sky_skull() -> void:
 	get_tree().current_scene.add_child(skull)
 	skull.global_position = Vector3(rx, 18.0, rz)
 
+func _clear_arena_projectiles() -> void:
+	var scene := get_tree().current_scene
+	if not scene:
+		return
+	for c in scene.get_children():
+		if c is Area3D:
+			c.queue_free()
+
+func _spawn_cinematic_eruption() -> void:
+	# Dramatic zero-damage crimson magma columns flanking Rykard when the Blasphemous Blade ignites
+	var right_v := global_transform.basis.x.normalized()
+	var fwd_v := global_transform.basis.z.normalized()
+	for side: float in [-1.0, 1.0]:
+		var pos: Vector3 = global_position + right_v * (side * 8.5) + fwd_v * 3.5
+		var pillar := Area3D.new()
+		pillar.set_script(PROJECTILE_SCRIPT)
+		pillar.kind = PROJECTILE_SCRIPT.Kind.FLAME_PILLAR
+		pillar.damage = 0.0
+		pillar.lifetime = 2.0
+		var crown := VFX_RYKARD_MAGMA_CROWN.instantiate()
+		crown.name = "MagmaCrown"
+		_apply_mat_recursive(crown, _make_magma_shader_mat(0.4, 2.1, 1.2, 0.0))
+		crown.position = Vector3(0.0, -1.3, 0.0)
+		crown.scale = Vector3(1.5, 1.1, 1.5)
+		pillar.add_child(crown)
+		var mesh_inst := MeshInstance3D.new()
+		var cyl_mesh := CylinderMesh.new()
+		cyl_mesh.top_radius = 0.65
+		cyl_mesh.bottom_radius = 1.8
+		cyl_mesh.height = 5.4
+		cyl_mesh.cap_top = false
+		cyl_mesh.cap_bottom = false
+		mesh_inst.mesh = cyl_mesh
+		mesh_inst.material_override = _make_magma_shader_mat(0.85, 2.2, 2.0, 1.0)
+		pillar.add_child(mesh_inst)
+		get_tree().current_scene.add_child(pillar)
+		pillar.global_position = Vector3(pos.x, 1.9, pos.z)
+
+func start_phase2_cinematic() -> void:
+	phase = 2
+	_attack_idx = 0
+	poise = 0.0
+	_cinematic_blade_revealed = false
+	if telegraph_ring:
+		telegraph_ring.visible = false
+	_clear_arena_projectiles()
+	_set_state(State.PHASE2_CINEMATIC, 6.6)
+	emit_signal("phase_changed", 2)
+	emit_signal("phase2_cinematic_started")
+
+func skip_phase2_cinematic() -> void:
+	if state != State.PHASE2_CINEMATIC:
+		return
+	_finish_phase2_cinematic()
+
+func _finish_phase2_cinematic() -> void:
+	_cinematic_blade_revealed = true
+	set_blasphemous_blade_visible(true, true)
+	_set_state(State.IDLE, 0.9)
+	emit_signal("phase2_cinematic_finished")
+
 func take_damage(amount: float) -> void:
-	if state == State.DEAD:
+	if state == State.DEAD or state == State.PHASE2_CINEMATIC:
 		return
 	hp = maxf(0.0, hp - amount)
 	poise += amount
@@ -797,6 +987,10 @@ func take_damage(amount: float) -> void:
 		tw.tween_property(model_pivot, "scale", Vector3(1.04, 0.96, 1.04), 0.06)
 		tw.tween_property(model_pivot, "scale", Vector3.ONE, 0.08)
 
+	if phase == 1 and hp <= max_hp * 0.55 and hp > 0.0:
+		start_phase2_cinematic()
+		return
+
 	# Poise break stagger! (Interrupts Rain of Skulls or other casts)
 	if poise >= POISE_THRESHOLD and hp > 0.0 and state != State.STAGGERED:
 		poise = 0.0
@@ -804,12 +998,6 @@ func take_damage(amount: float) -> void:
 			telegraph_ring.visible = false
 		_set_state(State.STAGGERED, 1.8)
 		emit_signal("staggered")
-
-	if phase == 1 and hp <= max_hp * 0.55 and hp > 0.0:
-		phase = 2
-		_attack_idx = 0
-		emit_signal("phase_changed", 2)
-		_spawn_shockwave()
 
 	if hp <= 0.0:
 		state = State.DEAD

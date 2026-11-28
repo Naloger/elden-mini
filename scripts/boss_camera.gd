@@ -10,6 +10,8 @@ var _player: Node3D = null
 var _boss: Node3D = null
 var _shake: float = 0.0
 var menu_mode: bool = true
+var cinematic_mode: bool = false
+var _cinematic_time: float = 0.0
 var _menu_angle: float = 0.0
 var touch_yaw_offset: float = 0.0
 
@@ -26,8 +28,69 @@ func add_shake(amount: float) -> void:
 func add_touch_yaw(delta_rad: float) -> void:
 	touch_yaw_offset = clampf(touch_yaw_offset + delta_rad, -0.75, 0.75)
 
+func start_phase2_cinematic() -> void:
+	cinematic_mode = true
+	_cinematic_time = 0.0
+
+func end_cinematic() -> void:
+	cinematic_mode = false
+	_cinematic_time = 0.0
+
+func _apply_cinematic_pose(t: float, delta: float, instant: bool = false) -> void:
+	if not _boss or not is_instance_valid(_boss):
+		return
+	var pts: Dictionary = _boss.get_cinematic_focus_points() if _boss.has_method("get_cinematic_focus_points") else {
+		"head11": _boss.global_position + Vector3(0.0, 10.5, 2.0),
+		"head21": _boss.global_position + Vector3(0.0, 12.0, 1.0),
+		"sword": _boss.global_position + Vector3(8.5, 5.2, 2.0),
+		"root": _boss.global_position
+	}
+	var fwd := _boss.global_transform.basis.z.normalized()
+	var right := _boss.global_transform.basis.x.normalized()
+	var bpos: Vector3 = pts["root"]
+	var h11: Vector3 = pts["head11"]
+	var sw: Vector3 = pts["sword"]
+
+	var desired_pos := global_position
+	var look_pt := h11
+	if t < 2.2:
+		# Beat 1: Low-angle push-in toward Rykard's rising human torso & serpent head ("Mmm... Very well.")
+		var k := smoothstep(0.0, 2.2, t)
+		var p_start := bpos + fwd * 21.0 + right * -5.5 + Vector3(0.0, 4.2, 0.0)
+		var p_end := bpos + fwd * 14.5 + right * -2.2 + Vector3(0.0, 8.8, 0.0)
+		desired_pos = p_start.lerp(p_end, k)
+		look_pt = h11.lerp(pts["head21"], 0.25)
+	elif t < 4.4:
+		# Beat 2: Sweeping dramatic pan across awakened face & igniting Blasphemous Blade ("You... join the Serpent King, as family...")
+		var k := smoothstep(2.2, 4.4, t)
+		var p_start := sw + fwd * 11.5 + right * 4.5 + Vector3(0.0, 2.2, 0.0)
+		var p_end := bpos + fwd * 19.5 + right * 7.5 + Vector3(0.0, 7.2, 0.0)
+		desired_pos = p_start.lerp(p_end, k)
+		look_pt = sw.lerp(h11, k * 0.48) + Vector3(0.0, 2.4, 0.0)
+	else:
+		# Beat 3: Heroic wide pullback revealing Rykard towering with blazing Blasphemous Blade ("Together, we will devour the very gods!")
+		var k := smoothstep(4.4, 6.6, t)
+		var p_start := bpos + fwd * 21.5 + right * 6.5 + Vector3(0.0, 6.6, 0.0)
+		var p_end := bpos + fwd * 27.5 + right * 3.5 + Vector3(0.0, 6.2, 0.0)
+		desired_pos = p_start.lerp(p_end, k)
+		look_pt = h11.lerp(sw, 0.50) + Vector3(0.0, 1.2, 0.0)
+
+	if instant:
+		global_position = desired_pos
+	else:
+		global_position = global_position.lerp(desired_pos, clampf(4.2 * delta, 0.0, 1.0))
+	if _shake > 0.005:
+		global_position += Vector3(randf_range(-_shake, _shake), randf_range(-_shake, _shake), randf_range(-_shake, _shake)) * 0.45
+		_shake = lerpf(_shake, 0.0, 7.0 * delta)
+	look_at(look_pt, Vector3.UP)
+
 func _physics_process(delta: float) -> void:
 	if not _player or not is_instance_valid(_player):
+		return
+
+	if cinematic_mode:
+		_cinematic_time += delta
+		_apply_cinematic_pose(_cinematic_time, delta, _cinematic_time <= delta * 1.5)
 		return
 
 	if menu_mode:
