@@ -13,7 +13,6 @@ mono_crash.*.json
 *.pck
 export_presets.cfg
 
-# Agent transient artifacts & graphify cache
-graphify-out/
+# Agent transient artifacts
 .agents/artifacts/*
 !.agents/artifacts/.gitkeep

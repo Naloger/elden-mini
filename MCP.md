@@ -1,6 +1,6 @@
 # MCP.md — EldenMini MCP Servers & Integration Guide
 
-Self-contained reference for the Model Context Protocol (MCP) servers relevant to **EldenMini** development (Godot 4.7, Blender 5.2, Android ADB, documentation, research, and codebase graph queries).
+Self-contained reference for the Model Context Protocol (MCP) servers relevant to **EldenMini** development (Godot 4.7, Blender 5.2, Android ADB, documentation, and web research).
 
 > **Security & Runtime Notes:**
 > - Never commit raw API keys or credentials to this repository. Use environment placeholders (`"{env:VAR}"`) in shared docs.
@@ -17,7 +17,6 @@ Self-contained reference for the Model Context Protocol (MCP) servers relevant t
 | `adb` | local | Android Debug Bridge: device list, APK install/deploy, `logcat` logs, shell commands, screenshots | `adb_*` |
 | `context7` | remote | Up-to-date library/framework documentation (Godot 4.x, Blender Python API, Android Gradle/NDK) | `context7_*` |
 | `exa` | remote | Semantic web search & clean page extraction for shader/rigging/FromSoft modding references | `exa_*` |
-| `graphify` | local | Knowledge-graph queries over a prebuilt `graph.json` for structural codebase reasoning | `graphify_*` |
 
 ---
 
@@ -137,15 +136,6 @@ Remote MCP server for semantic search and clean webpage extraction.
   }
 }
 ```
-
----
-
-## 6. `graphify` — Codebase Knowledge Graph
-
-Local MCP server serving a prebuilt `graph.json` for architectural node/neighbor queries and blast-radius analysis.
-
-- **Executable**: `C:\Users\Asus\AppData\Roaming\uv\tools\graphifyy\Scripts\python.exe -m graphify.serve <path-to-graph.json>`
-- **Related skill**: `.agents/skills/graphify-mcp/SKILL.md`
 
 ---
 

@@ -29,7 +29,7 @@ Each page is self-contained. Read them in this priority before running commands 
 4. `PROJECT_DETAIL.md` — per-folder one-line summaries across `scenes/`, `scripts/`, `shaders/`, `assets/`, `addons/`.
 5. `PROJECT_POLICIES.md` — governing policies, asset/mobile budgets, copyright rules, and git rules.
 6. `ARTIFACT_POLICIES.md` — transient artifact store rules.
-7. `MCP.md` — connected MCP servers relevant to EldenMini (`godot`, `blender`, `adb`, `context7`, `exa`, `graphify`).
+7. `MCP.md` — connected MCP servers relevant to EldenMini (`godot`, `blender`, `adb`, `context7`, `exa`).
 
 ## Working rules
 

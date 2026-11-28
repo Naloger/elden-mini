@@ -38,7 +38,7 @@ dev/
 ├── PROJECT_POLICIES.md                     # Governing rules, mobile budgets, copyright & git policies
 ├── ARTIFACT_POLICIES.md                    # Transient artifact store rules
 ├── NAMING.md                               # Naming rules for .agents/ and Godot files
-├── MCP.md                                  # Godot, Blender, ADB, Context7, Exa, Graphify MCP guide
+├── MCP.md                                  # Godot, Blender, ADB, Context7, Exa MCP guide
 ├── project.godot                           # Godot 4.7 project config (Mobile renderer, 1280x720)
 ├── .gitignore                              # Ignores .godot/, /android/, *.apk, export_presets.cfg, artifacts
 ├── .agents/

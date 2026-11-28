@@ -14,7 +14,7 @@ Single-scene, mobile-ready 3D boss-rush mini-game built with **Godot 4.7.2 (Mobi
 | [PROJECT_POLICIES.md](PROJECT_POLICIES.md) | Governing policies, mobile budgets, copyright note, and git rules |
 | [ARTIFACT_POLICIES.md](ARTIFACT_POLICIES.md) | Transient artifact store rules |
 | [NAMING.md](NAMING.md) | Naming conventions for `.agents/` and Godot files |
-| [MCP.md](MCP.md) | Godot, Blender, ADB, Context7, Exa, and Graphify MCP server guide |
+| [MCP.md](MCP.md) | Godot, Blender, ADB, Context7, and Exa MCP server guide |
 
 ## Quick Headless Check
 

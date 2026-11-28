@@ -25,4 +25,3 @@ This index catalog defines all modular skills installed in the **EldenMini** wor
 | **`exa-search`** | `.agents/skills/exa-search/SKILL.md` | Semantic web search via Exa POST /search. | Web retrieval, ranked results |
 | **`exa-contents`** | `.agents/skills/exa-contents/SKILL.md` | Exa POST /contents for extracted text and subpages. | Reading known URLs |
 | **`build-with-exa`** | `.agents/skills/build-with-exa/SKILL.md` | Builds apps and agents on Exa API and SDKs. | Exa integrations |
-| **`graphify-mcp`** | `.agents/skills/graphify-mcp/SKILL.md` | Codebase knowledge-graph queries, architectural node lookup, and PR blast radius. | Architecture analysis, PR impact |
