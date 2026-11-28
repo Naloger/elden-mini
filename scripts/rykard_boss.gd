@@ -352,7 +352,7 @@ func _animate_skeleton(delta: float) -> void:
 	if model_pivot:
 		model_pivot.position.y = lerpf(model_pivot.position.y, 3.15 + pivot_y_offset, blend)
 		model_pivot.rotation.x = lerpf(model_pivot.rotation.x, pivot_pitch, blend)
-		model_pivot.rotation.y = lerpf(model_pivot.rotation.y, pivot_yaw, blend)
+		model_pivot.rotation.y = lerpf(model_pivot.rotation.y, PI + pivot_yaw, blend)
 
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:

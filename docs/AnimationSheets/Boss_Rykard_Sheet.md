@@ -16,7 +16,7 @@
 | **Poise Stagger Threshold** | `POISE_THRESHOLD = 360.0` (~4 Serpent-Hunter beams at `95 dmg` each) → `State.STAGGERED` (`1.80s`), interrupts `RAIN_OF_SKULLS` & telegraphs |
 | **Root Motion Mode** | **In-Place + Script Lunge** (`:Master` `TYPE_POSITION_3D` track is stripped at runtime in `_extract_anim()`; lunges move `CharacterBody3D.global_position` along `_lunge_dir`) |
 | **Animation Crossfade** | `0.25s` (`_anim_player.play(target_clip, 0.25)`) |
-| **Facing Math (`rykard_boss.gd`)** | `rotation.y = lerp_angle(rotation.y, atan2(to_p.x, to_p.z), turn_speed * delta)` — boss faces **`+Z`** toward player! |
+| **Facing Math (`rykard_boss.gd`)** | Raw `rykard.glb` faces `-Z` (`Head21/Nose21` at `-Z`, `Tail03` at `+Z`); `Boss/ModelPivot` is rotated **`180°` Y** (`y = 3.15`) so `Boss` forward is `+Z` (`rotation.y = lerp_angle(rotation.y, atan2(to_p.x, to_p.z), turn_speed * delta)`) — Head & Nose face Player (`+Z`), Tail stays behind (`-Z`)! |
 
 ---
 

@@ -141,12 +141,16 @@ func _init() -> void:
 			boss_ap.play("idle", 0.0)
 			boss_ap.seek(0.0, true)
 			await process_frame
-			var idle_h21 := (boss_sk.global_transform * boss_sk.get_bone_global_pose(boss_sk.find_bone("Head21")).origin).y
+			var idle_h21_pos := boss_sk.global_transform * boss_sk.get_bone_global_pose(boss_sk.find_bone("Head21")).origin
+			var idle_nose_pos := boss_sk.global_transform * boss_sk.get_bone_global_pose(boss_sk.find_bone("Nose21")).origin
+			var idle_tail_pos := boss_sk.global_transform * boss_sk.get_bone_global_pose(boss_sk.find_bone("Tail03")).origin
+			var idle_h21 := idle_h21_pos.y
 			boss_ap.play("atk_1", 0.0)
 			boss_ap.seek(0.0, true)
 			await process_frame
 			var atk1_h21 := (boss_sk.global_transform * boss_sk.get_bone_global_pose(boss_sk.find_bone("Head21")).origin).y
 			_check("Rykard stands above arena floor (not sunk underground)", idle_h21 > 4.0 and atk1_h21 > 0.5, "idle_H21.y=%.2f atk1_H21.y=%.2f" % [idle_h21, atk1_h21])
+			_check("Rykard faces Player (+Z): Head & Nose in front, Tail behind", idle_h21_pos.z > boss.global_position.z + 4.0 and idle_nose_pos.z > idle_h21_pos.z + 1.5 and idle_tail_pos.z < boss.global_position.z - 10.0, "bossZ=%.1f headZ=%.1f noseZ=%.1f tailZ=%.1f" % [boss.global_position.z, idle_h21_pos.z, idle_nose_pos.z, idle_tail_pos.z])
 
 	print("=== SUMMARY: %d PASSED, %d FAILED ===" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

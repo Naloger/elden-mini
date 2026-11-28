@@ -179,7 +179,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.0, 0)
 shape = SubResource("CapsuleShape_boss")
 
 [node name="ModelPivot" type="Node3D" parent="Boss" unique_id=1397559822]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, 0)
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 3.15, 0)
 
 [node name="RykardModel" parent="Boss/ModelPivot" unique_id=1844278686 instance=ExtResource("5_rykard_glb")]
 

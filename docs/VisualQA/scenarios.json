@@ -276,6 +276,7 @@
       "title": "Rykard (c4710) Real Havok Attacks & Blasphemous Lava/Skull VFX (4 Panels)",
       "grid": [2, 2],
       "checklist": [
+        "Rykard faces the Player (+Z) with serpent head, fangs, and arms in front and tail behind (never back-turned)",
         "Rykard stands cleanly ON TOP of the arena floor (not sunk underground) across all 4 attack clips",
         "Real 3D Flaming Rancor Skulls (s84042), Flying Lava Chunks (s84005), Magma Crowns (s84711) & Tormented-Souls Pillars render with rich crimson-orange contrast"
       ],
@@ -284,40 +285,40 @@
           "label": "atk_0 Bite Lunge (1.20s)",
           "boss_anim": "atk_0",
           "boss_time": 1.20,
-          "boss_pos": [0.0, 0.0, -14.0],
+          "boss_pos": [0.0, 0.0, -24.0],
           "cam_mode": "world",
-          "cam_pos": [6.5, 5.2, 1.0],
-          "cam_look_world": [0.0, 4.2, -14.0]
+          "cam_pos": [7.5, 5.2, 7.0],
+          "cam_look_world": [0.0, 4.0, -14.0]
         },
         {
           "label": "atk_1 Sweep + Shockwave",
           "boss_anim": "atk_1",
           "boss_time": 0.60,
-          "boss_pos": [0.0, 0.0, -14.0],
+          "boss_pos": [0.0, 0.0, -24.0],
           "vfx_preset": "rykard_shockwave",
           "cam_mode": "world",
-          "cam_pos": [-7.0, 5.5, 1.0],
-          "cam_look_world": [0.0, 3.6, -13.0]
+          "cam_pos": [-8.0, 5.5, 6.0],
+          "cam_look_world": [0.0, 3.6, -15.0]
         },
         {
           "label": "atk_2 Taker's Flames",
           "boss_anim": "atk_2",
           "boss_time": 1.20,
-          "boss_pos": [0.0, 0.0, -14.0],
+          "boss_pos": [0.0, 0.0, -24.0],
           "vfx_preset": "rykard_flames",
           "cam_mode": "world",
-          "cam_pos": [0.0, 4.2, 4.0],
-          "cam_look_world": [0.0, 3.6, -10.0]
+          "cam_pos": [0.0, 4.6, 8.0],
+          "cam_look_world": [0.0, 3.6, -12.0]
         },
         {
           "label": "atk_3 Rancor Skulls & Lava",
           "boss_anim": "atk_3",
           "boss_time": 1.20,
-          "boss_pos": [0.0, 0.0, -14.0],
+          "boss_pos": [0.0, 0.0, -24.0],
           "vfx_preset": "rykard_skulls_lava",
           "cam_mode": "world",
-          "cam_pos": [0.0, 4.0, 4.5],
-          "cam_look_world": [0.0, 3.4, -8.0]
+          "cam_pos": [0.0, 4.4, 7.5],
+          "cam_look_world": [0.0, 3.4, -10.0]
         }
       ]
     },
