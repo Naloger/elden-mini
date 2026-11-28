@@ -11,7 +11,8 @@ enum State {
 	SPRINT,
 	ROLL,
 	ATTACK,
-	SPECIAL_ATTACK
+	SPECIAL_ATTACK,
+	JUMP
 }
 
 # Tuned 1:1 from real Elden Ring c0000 Havok root motion (measured from a000_020000 / 020100 / 020210 / 027100):
@@ -20,6 +21,9 @@ enum State {
 @export var sprint_speed: float = 7.6       # a000_020210 native = 7.56 m/s (Shift+WASD or holding RUN button)
 @export var dodge_duration: float = 0.72    # a000_027100 native 1.0x cancel window (0.43s i-frames, 4.34m total distance)
 @export var dodge_stamina_cost: float = 25.0
+@export var jump_velocity: float = 8.4      # Peak ~1.47m, air time ~0.70s (vaults cleanly over Rykard shockwaves & lava pools!)
+@export var jump_gravity: float = 24.0
+@export var jump_stamina_cost: float = 12.0
 @export var sprint_stamina_per_sec: float = 12.0
 @export var attack_stamina_cost: float = 16.0
 @export var special_stamina_cost: float = 35.0
@@ -42,6 +46,9 @@ var touch_sprint_held: bool = false
 var _state_timer: float = 0.0
 var _roll_elapsed: float = 0.0
 var _attack_elapsed: float = 0.0
+var _jump_elapsed: float = 0.0
+var _jump_land_timer: float = 0.0
+var _jump_horiz_vel: Vector3 = Vector3.ZERO
 var _attack_cooldown: float = 0.0
 var _stamina_regen_delay: float = 0.0
 var _dodge_dir: Vector3 = Vector3.FORWARD
@@ -93,7 +100,7 @@ func _setup_player_real_anims() -> void:
 	var ap := _find_ap(visual)
 	if not ap:
 		return
-	for cname in ["idle", "walk", "run", "sprint", "roll", "attack", "special_attack"]:
+	for cname in ["idle", "walk", "run", "sprint", "roll", "attack", "special_attack", "jump", "jump_land"]:
 		if ap.has_animation(cname):
 			var anim := ap.get_animation(cname)
 			anim.loop_mode = Animation.LOOP_LINEAR if cname in ["idle", "walk", "run", "sprint"] else Animation.LOOP_NONE
@@ -157,6 +164,9 @@ func change_state(new_state: State, force: bool = false) -> void:
 			visual.position.y = 0.0
 		State.SPECIAL_ATTACK:
 			_clear_spear_lance()
+		State.JUMP:
+			velocity.y = 0.0
+			global_position.y = 0.0
 
 	current_state = new_state
 
@@ -192,6 +202,11 @@ func change_state(new_state: State, force: bool = false) -> void:
 			if _anim_players.is_empty() or not _anim_players[0].has_animation(clip_name):
 				clip_name = "attack"
 			_play_player_anim(clip_name, true, 1.15)
+		State.JUMP:
+			_jump_elapsed = 0.0
+			_jump_land_timer = 0.0
+			velocity.y = jump_velocity
+			_play_player_anim("jump", true, 1.0)
 
 func _play_player_anim(cname: String, force_restart: bool = false, speed_scale: float = 1.0) -> void:
 	if not force_restart and _current_anim == cname:
@@ -210,6 +225,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_accept") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE):
 		trigger_dodge()
+	elif event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_F or event.keycode == KEY_E):
+		trigger_jump()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_J:
 		trigger_attack()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_K:
@@ -272,6 +289,27 @@ func _physics_process(delta: float) -> void:
 			if _state_timer <= 0.0:
 				_transition_after_action()
 
+		State.JUMP:
+			_jump_elapsed += delta
+			if _jump_land_timer > 0.0:
+				_jump_land_timer -= delta
+				velocity.x = move_toward(velocity.x, 0.0, 28.0 * delta)
+				velocity.z = move_toward(velocity.z, 0.0, 28.0 * delta)
+				velocity.y = 0.0
+				global_position.y = 0.0
+				if _jump_land_timer <= 0.0:
+					_transition_after_action()
+			else:
+				velocity.x = _jump_horiz_vel.x
+				velocity.z = _jump_horiz_vel.z
+				velocity.y -= jump_gravity * delta
+				if _jump_elapsed > 0.06 and global_position.y + velocity.y * delta <= 0.0 and velocity.y <= 0.0:
+					global_position.y = 0.0
+					velocity.y = 0.0
+					_jump_land_timer = 0.22
+					if not _anim_players.is_empty() and _anim_players[0].has_animation("jump_land"):
+						_play_player_anim("jump_land", true, 1.6)
+
 		State.IDLE, State.WALK, State.RUN, State.SPRINT:
 			var input_dir := _get_move_input()
 			var input_mag := input_dir.length()
@@ -325,8 +363,12 @@ func _physics_process(delta: float) -> void:
 
 				change_state(State.IDLE)
 
-	velocity.y = 0.0
+	if current_state != State.JUMP:
+		velocity.y = 0.0
+		global_position.y = 0.0
 	move_and_slide()
+	if current_state != State.JUMP and global_position.y < 0.0:
+		global_position.y = 0.0
 
 	# Keep inside volcanic arena
 	var flat_pos := Vector2(global_position.x, global_position.z)
@@ -394,7 +436,7 @@ func _face_boss_snap() -> void:
 			visual.rotation.y = atan2(-fdir.x, -fdir.z)
 
 func trigger_dodge() -> void:
-	if _dead or current_state == State.ROLL or stamina < dodge_stamina_cost:
+	if _dead or current_state in [State.ROLL, State.JUMP] or stamina < dodge_stamina_cost:
 		return
 	stamina -= dodge_stamina_cost
 	_stamina_regen_delay = 0.55
@@ -417,9 +459,35 @@ func trigger_dodge() -> void:
 	visual.rotation.y = atan2(-_dodge_dir.x, -_dodge_dir.z)
 	change_state(State.ROLL, true)
 
+func trigger_jump() -> void:
+	# Authentic Elden Ring Jump (a000_026001 + a000_026020): preserves horizontal run/sprint momentum & vaults shockwaves!
+	if _dead or current_state in [State.ROLL, State.ATTACK, State.SPECIAL_ATTACK, State.JUMP] or stamina < jump_stamina_cost:
+		return
+	stamina -= jump_stamina_cost
+	_stamina_regen_delay = 0.45
+	emit_signal("stamina_changed", stamina, max_stamina)
+
+	var horiz := Vector3(velocity.x, 0.0, velocity.z)
+	if horiz.length() < 0.2:
+		var input_dir := _get_move_input()
+		if input_dir.length() > 0.1:
+			var cam := get_viewport().get_camera_3d()
+			if cam:
+				var fwd := -cam.global_transform.basis.z
+				fwd.y = 0.0
+				var right := cam.global_transform.basis.x
+				right.y = 0.0
+				horiz = (right.normalized() * input_dir.x + fwd.normalized() * (-input_dir.y)).normalized() * move_speed
+			else:
+				horiz = Vector3(input_dir.x, 0.0, input_dir.y).normalized() * move_speed
+	_jump_horiz_vel = horiz
+	if _jump_horiz_vel.length() > 0.2:
+		visual.rotation.y = atan2(-_jump_horiz_vel.x, -_jump_horiz_vel.z)
+	change_state(State.JUMP, true)
+
 func trigger_attack() -> void:
 	# Standard Close-Range Great Spear R1 Thrust (requires getting close to Rykard!)
-	if _dead or current_state in [State.ROLL, State.ATTACK, State.SPECIAL_ATTACK] or _attack_cooldown > 0.0 or stamina < attack_stamina_cost:
+	if _dead or current_state in [State.ROLL, State.ATTACK, State.SPECIAL_ATTACK, State.JUMP] or _attack_cooldown > 0.0 or stamina < attack_stamina_cost:
 		return
 	stamina -= attack_stamina_cost
 	_stamina_regen_delay = 0.55
@@ -428,8 +496,8 @@ func trigger_attack() -> void:
 	change_state(State.ATTACK, true)
 
 func trigger_special_attack() -> void:
-	# Great-Serpent Hunt Ash of War (a789_040000): colossal wind-lance attached to the spear!
-	if _dead or current_state in [State.ROLL, State.ATTACK, State.SPECIAL_ATTACK] or _attack_cooldown > 0.0 or stamina < special_stamina_cost:
+	# Great-Serpent Hunt Ash of War (a788_040000): colossal wind-lance attached to the spear!
+	if _dead or current_state in [State.ROLL, State.ATTACK, State.SPECIAL_ATTACK, State.JUMP] or _attack_cooldown > 0.0 or stamina < special_stamina_cost:
 		return
 	stamina -= special_stamina_cost
 	_stamina_regen_delay = 0.85

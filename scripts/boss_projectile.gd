@@ -48,10 +48,11 @@ func _physics_process(delta: float) -> void:
 		Kind.LAVA_POOL:
 			_pool_tick -= delta
 			if _pool_tick <= 0.0 and target and is_instance_valid(target):
-				var dist := Vector2(global_position.x - target.global_position.x, global_position.z - target.global_position.z).length()
-				if dist < 2.2 and target.has_method("take_damage"):
-					target.take_damage(10.0)
-					_pool_tick = 0.55
+				if target.global_position.y <= 0.45: # Jumping cleanly clears ground lava pools!
+					var dist := Vector2(global_position.x - target.global_position.x, global_position.z - target.global_position.z).length()
+					if dist < 2.2 and target.has_method("take_damage"):
+						target.take_damage(10.0)
+						_pool_tick = 0.55
 
 		Kind.FLAME_PILLAR:
 			# Erupt upward quickly then fade
@@ -101,6 +102,9 @@ func _on_body_entered(body: Node) -> void:
 	if _hit_player or kind == Kind.LAVA_POOL:
 		return
 	if body.is_in_group("player") and body.has_method("take_damage"):
+		# Authentic Elden Ring jump clearance: jumping cleanly vaults over Rykard's ground shockwaves!
+		if kind == Kind.SHOCKWAVE and body.global_position.y > 0.55:
+			return
 		_hit_player = true
 		body.take_damage(damage)
 		if kind == Kind.HOMING_SKULL or kind == Kind.SKY_SKULL or kind == Kind.LAVA_BLOB:

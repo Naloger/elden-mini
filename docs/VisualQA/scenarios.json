@@ -439,6 +439,72 @@
           "cam_look_world": [0.0, 2.4, -10.0]
         }
       ]
+    },
+    {
+      "id": "10_jump_progression",
+      "title": "Real Elden Ring Jump (a000_028000) & Soft Landing (a000_004200) 6-Frame Filmstrip",
+      "grid": [3, 2],
+      "checklist": [
+        "Clean upward leap (0.00s -> 0.08s) into authentic Elden Ring airborne knee-tuck at peak height (y=1.45m, knees lifted)",
+        "Spear and Crucible Hornshield stay gripped cleanly in right/left hands throughout jump arc and descent",
+        "Soft grounded knee-bend landing (a000_004200: Pelvis dips 0.89->0.72m then rises cleanly to 0.94m)"
+      ],
+      "frames": [
+        {
+          "label": "Jump Takeoff 0.00s",
+          "player_anim": "jump",
+          "player_time": 0.00,
+          "player_pos": [0.0, 0.25, 16.0],
+          "cam_mode": "player_rel",
+          "cam_pos": [3.0, 1.3, 0.6],
+          "cam_look_rel": [0.0, 0.9, 0.0]
+        },
+        {
+          "label": "Rising Tuck 0.06s",
+          "player_anim": "jump",
+          "player_time": 0.06,
+          "player_pos": [0.0, 0.95, 16.0],
+          "cam_mode": "player_rel",
+          "cam_pos": [3.0, 1.1, 0.6],
+          "cam_look_rel": [0.0, 0.8, 0.0]
+        },
+        {
+          "label": "Airborne Apex 0.12s",
+          "player_anim": "jump",
+          "player_time": 0.12,
+          "player_pos": [0.0, 1.45, 16.0],
+          "cam_mode": "player_rel",
+          "cam_pos": [3.2, 0.9, 0.8],
+          "cam_look_rel": [0.0, 0.7, 0.0]
+        },
+        {
+          "label": "Landing Contact 0.04s",
+          "player_anim": "jump_land",
+          "player_time": 0.04,
+          "player_pos": [0.0, 0.0, 16.0],
+          "cam_mode": "player_rel",
+          "cam_pos": [3.0, 1.3, 0.6],
+          "cam_look_rel": [0.0, 0.85, 0.0]
+        },
+        {
+          "label": "Knee Cushion 0.20s",
+          "player_anim": "jump_land",
+          "player_time": 0.20,
+          "player_pos": [0.0, 0.0, 16.0],
+          "cam_mode": "player_rel",
+          "cam_pos": [3.0, 1.3, 0.6],
+          "cam_look_rel": [0.0, 0.80, 0.0]
+        },
+        {
+          "label": "Landing Recovery 0.55s",
+          "player_anim": "jump_land",
+          "player_time": 0.55,
+          "player_pos": [0.0, 0.0, 16.0],
+          "cam_mode": "player_rel",
+          "cam_pos": [3.0, 1.3, 0.6],
+          "cam_look_rel": [0.0, 0.95, 0.0]
+        }
+      ]
     }
   ]
 }

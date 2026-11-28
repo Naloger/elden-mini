@@ -311,34 +311,44 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -286.0
-offset_top = -196.0
+offset_left = -318.0
+offset_top = -182.0
 offset_right = -18.0
 offset_bottom = -24.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 10
-columns = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 3
 
 [node name="RunBtn" type="Button" parent="HUD/TouchControls/Actions" unique_id=1982736455]
-custom_minimum_size = Vector2(128, 80)
+custom_minimum_size = Vector2(92, 74)
 layout_mode = 2
 text = "RUN"
 
+[node name="JumpBtn" type="Button" parent="HUD/TouchControls/Actions" unique_id=1982736499]
+custom_minimum_size = Vector2(92, 74)
+layout_mode = 2
+text = "JUMP"
+
 [node name="SpecialBtn" type="Button" parent="HUD/TouchControls/Actions" unique_id=907541099]
-custom_minimum_size = Vector2(128, 80)
+custom_minimum_size = Vector2(100, 74)
 layout_mode = 2
 text = "SERPENT
 HUNT"
 
+[node name="SpacerBtn" type="Control" parent="HUD/TouchControls/Actions" unique_id=1982736488]
+custom_minimum_size = Vector2(92, 74)
+layout_mode = 2
+mouse_filter = 2
+
 [node name="DodgeBtn" type="Button" parent="HUD/TouchControls/Actions" unique_id=1088773304]
-custom_minimum_size = Vector2(128, 80)
+custom_minimum_size = Vector2(92, 74)
 layout_mode = 2
 text = "DODGE"
 
 [node name="AttackBtn" type="Button" parent="HUD/TouchControls/Actions" unique_id=907541089]
-custom_minimum_size = Vector2(128, 80)
+custom_minimum_size = Vector2(100, 74)
 layout_mode = 2
 text = "ATTACK"
 

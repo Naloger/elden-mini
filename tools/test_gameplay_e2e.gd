@@ -89,6 +89,29 @@ func _init() -> void:
 	var roll_dist: float = roll_start.distance_to(player.global_position)
 	_assert("Roll finishes back in IDLE & matches real Elden Ring ~4.34m distance", player.current_state == player.State.IDLE and roll_dist >= 3.6 and roll_dist <= 4.9, "state=%d dist=%.2fm" % [player.current_state, roll_dist])
 
+	# 4b. Test JUMP (a000_026001 + a000_026020): lifts to ~1.47m apex, vaults ground shockwaves, lands cleanly!
+	player.hp = 100.0
+	player.stamina = 100.0
+	player.global_position = Vector3(0.0, 0.0, 10.0)
+	player.trigger_jump()
+	_assert("trigger_jump() enters State.JUMP & spends 12 stamina", player.current_state == player.State.JUMP and absf(player.stamina - 88.0) < 0.1, "state=%d stam=%.1f" % [player.current_state, player.stamina])
+	# Step 21 ticks (~0.35s) -> near jump apex (~1.47m!)
+	await _step_physics(21)
+	var apex_y: float = player.global_position.y
+	_assert("Jump reaches Elden Ring airborne apex (~1.2m-1.6m)", apex_y >= 1.15 and apex_y <= 1.65, "apex_y=%.2fm" % apex_y)
+	# Verify airborne jump vaults over a ground SHOCKWAVE with 0 damage!
+	var wave := Area3D.new()
+	wave.set_script(preload("res://scripts/boss_projectile.gd"))
+	wave.kind = wave.Kind.SHOCKWAVE
+	wave.damage = 25.0
+	main.add_child(wave)
+	wave._on_body_entered(player)
+	wave.queue_free()
+	_assert("Airborne Jump cleanly clears Rykard ground shockwave (0 dmg)", absf(player.hp - 100.0) < 0.01, "hp=%.1f" % player.hp)
+	# Finish descent + soft landing (36 ticks = 0.60s)
+	await _step_physics(36)
+	_assert("Jump lands cleanly at y=0.0 back in State.IDLE", player.current_state == player.State.IDLE and absf(player.global_position.y) < 0.02, "state=%d y=%.2f" % [player.current_state, player.global_position.y])
+
 	# 5a. Test Standard Close-Range Melee ATTACK (whiffs at far range, hits at close range!)
 	player.stamina = 100.0
 	player.global_position = Vector3(0.0, 0.0, 0.0) # 20m away from Rykard -> too far for melee!
