@@ -15,7 +15,7 @@ What are the exact FromSoftware asset IDs, local extraction paths, Blender 5.2 �
 | Sibling `research` worktree (`rykard-mobile-research.md`, `rykard-animations.md`) | Level 2 | High | Yes |
 
 ## Summary
-Elden Ring assets are unpacked via `UXM Selective Unpack` (`chr/`, `parts/`, `map/`, `asset/`, `sd/`), extracted with `WitchyBND`, converted from `.flver` to `.fbx` via `SoulsModelTool` / `FLVER Editor`, then cleaned, decimated, and exported as `.glb` in Blender 5.2. Critical gotchas resolved in EldenMini include X-mirrored `c0000` bone naming (`L_Weapon` = right hand, `R_Weapon` = left hand), local **Y**-axis limb flexion on `c0000_Armature`, stripping nested dummy skeletons from weapons/shields to stop vertex sticking, remapping Havok cloth vertex groups to `Spine2`/`Pelvis`/`Spine1`, and replacing corrupted `havok_toolset` player HKX decompressions with clean unit-quaternion NLA tracks.
+Elden Ring assets are unpacked via `UXM Selective Unpack` (`chr/`, `parts/`, `map/`, `asset/`, `sd/`), extracted with `WitchyBND`, converted from `.flver` to `.fbx` via `SoulsModelTool` / `FLVER Editor` and from `.hkx` to `.glb` via `havok_toolset.exe hk_to_gltf`, then cleaned, textured, decimated, and exported as `.glb` in Blender 5.2. Critical gotchas resolved in EldenMini include aligning rigid-rotated FBX armor (`+90° X, 180° Z`) with X-reflected `c0000` real Havok animations (`M_X @ (R_x(+90°) @ M_gltf @ R_x(-90°)) @ M_X`) so both use true right-handed anatomical bones (`R_Weapon` = right hand, `L_Weapon` = left hand) with toes facing `-Z`, wiring real FromSoftware DDS maps past dummy FBX `'Image'` nodes, stripping nested dummy skeletons from weapons/shields to stop vertex sticking, and remapping Havok cloth vertex groups to `Spine2`/`Pelvis`/`Spine1`.
 
 ## Key Facts — Elden Ring Asset ID Map
 
@@ -25,36 +25,35 @@ Elden Ring assets are unpacked via `UXM Selective Unpack` (`chr/`, `parts/`, `ma
 | **Volcano Manor / Rykard Arena** | `m16_00_00_00` (`m16_00_00_00.msb.dcx`, `m16_pieces/`) | `SoulsTools\extracted_rykard\m16_pieces` | `rykard_arena.glb`, `rykard_cavern.glb` |
 | **Arena Pillars & Props** | `aeg270_501/502/516/518/520/521/522/523`, `aeg277_089..097` | `SoulsTools\extracted_rykard\aeg_*` | `aeg270_*.glb`, `aeg277_*.glb` |
 | **Serpent-Hunter Spear** | `wp_a_0935.partsbnd.dcx` (`WP_A_0935`) | `SoulsTools\extracted_rykard\wp_a_0935-partsbnd-dcx` | `serpent_hunter.glb` (pure static mesh) |
-| **Crucible Tree Armor** | `bd_m_2115`, `hd_m_2115`, `am_m_2110`, `lg_m_2110` | `SoulsTools\extracted_crucible\` | `crucible_knight.glb` (29 bound meshes + 5 NLA anims) |
+| **Crucible Tree Armor** | `bd_m_2115`, `hd_m_2115`, `am_m_2110`, `lg_m_2110` | `SoulsTools\extracted_crucible\` | `crucible_knight.glb` (29 textured meshes + 5 real ER NLA anims) |
 | **Crucible Hornshield** | `wp_a_2013.partsbnd.dcx` (`WP_A_2013`) | `SoulsTools\extracted_crucible\wp_a_2013-partsbnd-dcx` | `crucible_shield.glb` (pure static mesh) |
-| **Player Base Skeleton (`c0000`)** | `a000_000000.glb` (150-bone rest pose) | `dev\assets\anims\player\a000_000000.glb` | Rebuilt as `c0000_Armature` inside `crucible_knight.glb` |
+| **Player Real Animations (`c0000`)** | `c0000_a00_lo` (`a000_000000`), `c0000_a00_hi` (`a000_020000`, `020020`, `027100`), `c0000_a3x` (`a037_030000`) | `dev\assets\anims\player\*.glb` | Baked in-place onto `c0000_Armature` inside `crucible_knight.glb` |
 
 ## Usage Guidance — Verified Rigging & Attachment Math
 
-### 1. Hand Bones (`c0000_Armature` X-Mirroring)
-- `L_Hand` / `L_Weapon` sits at `+X` (`+0.589`) → **Character's Physical Right Hand** → attaches **Serpent-Hunter** (`RightWeaponAttachment`).
-- `R_Hand` / `R_Weapon` sits at `-X` (`-0.589`) → **Character's Physical Left Hand** → attaches **Crucible Shield** (`LeftWeaponAttachment`).
+### 1. Hand Bones (Right-Handed X-Reflected `c0000_Armature`)
+- **`R_Hand` / `R_Weapon`** sits at `+X` → **True Physical Right Hand** → attaches **Serpent-Hunter** (`RightWeaponAttachment`).
+- **`L_Hand` / `L_Weapon`** sits at `-X` → **True Physical Left Hand** → attaches **Crucible Hornshield** (`LeftWeaponAttachment`).
 
-### 2. Weapon & Shield Local Axes & Rest Bases (`scripts/player.gd`)
-- **Serpent-Hunter (`serpent_hunter.glb`)**: Tip is at local `Y = -1.764`, crossguard at `Y = -0.674`, grip around `Y = 0.0`, butt/pommel at `Y = +0.453`. In combat guard (`L_UpperArm +18°Y,-25°Z`, `L_Forearm +32°Y`), `WEAPON_REST_BASIS` aims the tip straight forward & slightly upward `(0.00, +0.18, -0.98)`.
-- **Crucible Shield (`crucible_shield.glb`)**: Outer shield face points along local `+Z`. In combat guard (`R_UpperArm +22°Y,+25°Z`, `R_Forearm +48°Y`), `SHIELD_REST_BASIS` holds the shield upright (`up ≈ +Y`) facing forward-left `(-0.22, +0.05, -0.97)`.
+### 2. Weapon & Shield Verified Local Axes & Rest Bases (`scripts/player.gd`)
+- **Serpent-Hunter (`serpent_hunter.glb`)**: Blade tip is along local **`+Z`** (`+1.764m`), grip at `0`, pommel at `-0.453m`, crossguard along `±X`. `WEAPON_REST_BASIS` on `R_Weapon` aims `+Z` forward & gently upward `(+0.06, +0.28, -0.96)`.
+- **Crucible Shield (`crucible_shield.glb`)**: Front face & horn protrude along local **`+Y`** (`+0.558m`), tall vertical height is along **`±Z`** (`1.024m`), width along `±X` (`0.734m`). `SHIELD_REST_BASIS` on `L_Weapon` aligns `+Z` straight UP (`+Y` world) and `+Y` (horn/face) forward-left `(-0.48, +0.04, -0.88)`.
 
-### 3. `c0000_Armature` Bone Rotation Axes (Empirically Verified in Godot 4.7.2)
-- **`RootPos` (NOT `Pelvis`!):** `Master -> RootPos` splits into `Pelvis` (legs only) and `RootRotY -> RootRotXZ -> Spine` (upper body only). Vertical crouch/bob MUST animate **`RootPos.location` `-Y`** (and forward roll dive **`RootPos.rot` `-X`**).
-- **`L_Thigh` / `R_Thigh`:** Forward swing is **`-Y`**; backward swing is **`+Y`** (rotating `X` splays legs sideways).
-- **`L_Calf` / `R_Calf`:** Natural backward knee bend is **`+Y`** (NEVER `-Y`!). In walk/run cycles, knee flexion follows `cos(phase)` (bends during Passing, extends during Heel-Strike Contact).
-- **`Spine1`:** Forward torso lean is **`-Y`**.
-- **`L_UpperArm` / `R_UpperArm` & `L_Forearm` / `R_Forearm`:** Forward reach & forward elbow bend are **`+Y`** (`L_UpperArm -Z` lowers right arm to side; `R_UpperArm +Z` tucks left arm across chest).
+### 3. Real Havok → Blender → Godot Animation Transfer Recipe
+- Place `Skeleton.hkx`, `<compendium>.compendium`, and target `.hkx` clips in one directory and run `havok_toolset.exe hk_to_gltf <dir>`.
+- Note: `havok_toolset` stores glTF rotation accessors as normalized `INT16` (`componentType 5122`) — they are **100% valid (`bad_q = 0`)** in Blender and Godot (only manual `FLOAT32` raw binary unpacking misreads them!).
+- In Blender, build `c0000_Armature` rest bones with `M_X @ (R_x(+90°) @ world_gltf[i] @ R_x(-90°)) @ M_X` (preserving Blender's glTF conjugation!) and upright `Master` rest `[0, 0.70710678, 0, 0.70710678]`, then bake each clip frame algebraically via `matrix_basis = rest_local^-1 @ (target_world[parent]^-1 @ target_world[bn])` after stripping `Master` XY drift.
 
-### 4. Cloth Weight Remapping
-- Armor FBX files include Havok cloth vertex groups (`cloak`, `mantle`, `cape`, `skirt`, `hip`, `waist`) absent from the 150-bone base skeleton.
-- Remap `cloak`/`mantle`/`cape` → `Spine2`, `skirt`/`hip`/`waist` → `Pelvis`, and other missing groups → `Spine1` before removing missing vertex groups.
+### 4. Cloth Weight Remapping & DDS Texture Wiring
+- Remap missing cloth vertex groups (`cloak`/`mantle`/`cape` → `Spine2`, `skirt`/`hip`/`waist` → `Pelvis`, others → `Spine1`).
+- Explicitly rebuild Principled BSDF materials using `BD_M_2115_H_{a,n}.dds`, `BD_M_2110_NH_{a,n}.dds`, `HD_M_2115_{a,n}.dds`, `AM_M_2110_{a,n}.dds`, `LG_M_2110_{a,n}.dds` (`Metallic = 0.45`, `Roughness = 0.42`) — never skip materials just because FBX import creates a broken dummy `'Image'` node.
 
 ## Gotchas & Pitfalls
-- **Nested Skeleton Vertex Sticking**: Raw weapon FBXs include a dummy `Armature` (e.g., `WP_A_0935_swordspear`) and `Icosphere`. Exporting with `export_skins=False`, deleting non-mesh objects, clearing modifiers and vertex groups prevents Godot skinning uniform corruption.
-- **Corrupted `havok_toolset` HKX Quaternions**: Some `c0000` glTF conversions (`a000_000100`, `a000_000110`, `a000_020000`) exhibit `10^-30` underflow (frozen T-pose) or `10^32` overflow (wild flips). Always inspect quaternion magnitudes or bake clean unit-quaternion NLA tracks in Blender (`idle`, `walk`, `run`, `roll`, `attack`).
+- **Nested Skeleton Vertex Sticking**: Raw weapon FBXs include a dummy `Armature` (`WP_A_0935_swordspear`) and `Icosphere`. Exporting with `export_skins=False`, deleting non-mesh objects, clearing modifiers and vertex groups prevents Godot skinning uniform corruption.
+- **glTF Conjugation Mismatch (`R_x(+90°) @ M` vs `R_x(+90°) @ M @ R_x(-90°)`)**: Omitting `@ R_x(-90°)` when building rest bones from raw glTF JSON rotates child bone local offsets 90° relative to `bpy.ops.import_scene.gltf`, twisting feet sideways during animations.
+- **`a000_027000` vs `a000_027100`**: In Elden Ring `c0000_a00_hi`, `a000_027000` is a jump-landing crouch, whereas **`a000_027100`** is the true 360° Forward Medium Roll!
 - **Stray `Icosphere` / Empty Nodes**: Always prune every object in Blender except `c0000_Armature` and bound armor meshes before glTF export.
-- **Godot Import Cache**: Overwriting a `.glb` does not automatically update headless `-s` runs; remove stale `.godot/imported/<name>.*` and run `--headless --editor --quit`.
+- **Godot Import Cache**: Overwriting a `.glb` does not automatically update headless `-s` runs; remove stale `.godot/imported/<name>.*` and reimport with `--headless --editor --quit` (kill process once `.scn` appears if MCP/console plugins keep editor alive).
 
 ## Security & Legal Notes
 - All extracted FromSoftware assets are strictly for personal/non-commercial prototyping (see `PROJECT_POLICIES.md`).

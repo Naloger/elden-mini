@@ -15,7 +15,7 @@ enum State {
 @export var move_speed: float = 7.5
 @export var run_speed: float = 11.5
 @export var dodge_speed: float = 18.0
-@export var dodge_duration: float = 0.45
+@export var dodge_duration: float = 0.52
 @export var dodge_stamina_cost: float = 25.0
 @export var attack_stamina_cost: float = 20.0
 @export var max_hp: float = 100.0
@@ -46,17 +46,19 @@ var _pending_aim_dir: Vector3 = Vector3.FORWARD
 @onready var shield_pivot: Node3D = $Visual/ShieldPivot
 
 const BEAM_SCRIPT := preload("res://scripts/serpent_beam.gd")
-# Empirically aligned in c0000 combat guard so Serpent-Hunter tip (-Y) aims forward & gently upward (0, +0.18, -0.98)
+# Empirically aligned on true anatomical R_Weapon (+X Right Hand) in real Elden Ring c0000 idle (a000_000000)
+# serpent_hunter.glb local +Z is blade tip (+1.76m), aimed forward & gently upward (+0.06, +0.28, -0.96)
 const WEAPON_REST_BASIS := Basis(
-	Vector3(0.156938, 0.338365, -0.927836),
-	Vector3(-0.584929, 0.788821, 0.188731),
-	Vector3(0.795757, 0.513099, 0.321715)
+	Vector3(0.144317, -0.953806, -0.263490),
+	Vector3(0.868875, 0.249569, -0.427519),
+	Vector3(0.473529, -0.167242, 0.864755)
 )
-# Empirically aligned in c0000 combat guard so Crucible Shield stands upright (+Y up) facing forward-left (-0.22, +0.05, -0.97)
+# Empirically aligned on true anatomical L_Weapon (-X Left Hand) in real Elden Ring c0000 idle (a000_000000)
+# crucible_shield.glb local +Y is front face/horn, local +Z is tall vertical axis (1.02m) -> upright facing forward-left (-0.48, +0.04, -0.88)
 const SHIELD_REST_BASIS := Basis(
-	Vector3(-0.186361, -0.467113, -0.864335),
-	Vector3(-0.472736, 0.813845, -0.337900),
-	Vector3(0.861272, 0.345631, -0.372490)
+	Vector3(0.089599, -0.514702, -0.852674),
+	Vector3(-0.194558, 0.830579, -0.521810),
+	Vector3(0.976790, 0.212648, -0.025720)
 )
 
 func _ready() -> void:
@@ -85,8 +87,8 @@ func _attach_equipment_to_hands() -> void:
 	var sk := _find_skeleton(visual)
 	if not sk:
 		return
-	# c0000 glTF convention: L_Weapon/L_Hand is physical right arm (+X), R_Weapon/R_Hand is physical left arm (-X)
-	var right_hand_bone := "L_Weapon" if sk.find_bone("L_Weapon") != -1 else "L_Hand"
+	# X-reflected right-handed c0000 skeleton: true anatomical R_Weapon (+X Right Hand) & L_Weapon (-X Left Hand)
+	var right_hand_bone := "R_Weapon" if sk.find_bone("R_Weapon") != -1 else "R_Hand"
 	if sk.find_bone(right_hand_bone) != -1 and weapon_pivot:
 		var ba_r := BoneAttachment3D.new()
 		ba_r.name = "RightWeaponAttachment"
@@ -95,7 +97,7 @@ func _attach_equipment_to_hands() -> void:
 		weapon_pivot.reparent(ba_r, false)
 		weapon_pivot.transform = Transform3D(WEAPON_REST_BASIS.orthonormalized(), Vector3.ZERO)
 
-	var left_hand_bone := "R_Weapon" if sk.find_bone("R_Weapon") != -1 else "R_Hand"
+	var left_hand_bone := "L_Weapon" if sk.find_bone("L_Weapon") != -1 else "L_Hand"
 	if sk.find_bone(left_hand_bone) != -1 and shield_pivot:
 		var ba_l := BoneAttachment3D.new()
 		ba_l.name = "LeftWeaponAttachment"
@@ -140,21 +142,21 @@ func change_state(new_state: State, force: bool = false) -> void:
 	# State Enter Logic
 	match current_state:
 		State.IDLE:
-			_play_player_anim("idle")
+			_play_player_anim("idle", false, 1.0)
 		State.WALK:
-			_play_player_anim("walk")
+			_play_player_anim("walk", false, 1.15)
 		State.RUN:
-			_play_player_anim("run")
+			_play_player_anim("run", false, 1.45)
 		State.ROLL:
 			_invulnerable = true
 			_state_timer = dodge_duration
-			_play_player_anim("roll", true)
+			_play_player_anim("roll", true, 2.4)
 		State.ATTACK:
-			_state_timer = 0.60
-			_attack_cooldown = 0.65
-			_play_player_anim("attack", true)
+			_state_timer = 0.88
+			_attack_cooldown = 0.92
+			_play_player_anim("attack", true, 1.75)
 
-func _play_player_anim(cname: String, force_restart: bool = false) -> void:
+func _play_player_anim(cname: String, force_restart: bool = false, speed_scale: float = 1.0) -> void:
 	if not force_restart and _current_anim == cname:
 		return
 	if _anim_players.is_empty():
@@ -164,7 +166,7 @@ func _play_player_anim(cname: String, force_restart: bool = false) -> void:
 		if ap.has_animation(cname):
 			if force_restart:
 				ap.stop()
-			ap.play(cname, 0.12)
+			ap.play(cname, 0.10, speed_scale)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _dead:
@@ -333,7 +335,7 @@ func trigger_attack() -> void:
 
 	_pending_aim_dir = aim_dir
 	_beam_pending = true
-	_beam_timer = 0.16 # Sync beam release with thrust drive (~F05)
+	_beam_timer = 0.38 # Sync beam release with real a037_030000 thrust drive (0.66s / 1.75x)
 	change_state(State.ATTACK, true)
 
 func _spawn_serpent_beam(aim_dir: Vector3) -> void:

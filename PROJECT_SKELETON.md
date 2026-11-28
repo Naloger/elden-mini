@@ -13,7 +13,7 @@
 | Architecture style | Single-scene 3D boss-rush, explicit enum State Machines, signal-driven HUD |
 | Plugins | `godot_mcp_server`, `godot_state_charts`, `panku_console` |
 | Build / test commands | `Godot_v4.7.2-stable_win64_console.exe --headless --path . --quit-after 120` |
-| Key conventions | Pure static meshes for weapons/shields; unit-quaternion NLA animations; `c0000` X-mirrored bone names |
+| Key conventions | Pure static meshes for weapons/shields; real Elden Ring `c0000`/`c4710` Havok NLA animations; right-handed X-reflected `c0000_Armature` (`R_Weapon`=Right, `L_Weapon`=Left) |
 
 ---
 
@@ -86,25 +86,24 @@ dev/
 
 ## Critical Technical Invariants (Do Not Break)
 
-1. **X-Mirrored `c0000_Armature` Naming**:
-   - Physical **right hand** (`+X` in Godot) is bone `L_Weapon` / `L_Hand` → holds **Serpent-Hunter** (`RightWeaponAttachment`).
-   - Physical **left hand** (`-X` in Godot) is bone `R_Weapon` / `R_Hand` → holds **Crucible Shield** (`LeftWeaponAttachment`).
-2. **Weapon & Shield Rest Bases (`scripts/player.gd`)**:
-   - Empirically aligned in combat guard (`L_UpperArm +18°Y,-25°Z`, `L_Forearm +32°Y` / `R_UpperArm +22°Y,+25°Z`, `R_Forearm +48°Y`) so Serpent-Hunter tip (`-Y` local) points straight forward & gently up `(0, +0.18, -0.98)` and Crucible Shield stands upright (`+Y` up) facing forward-left `(-0.22, +0.05, -0.97)`.
+1. **Right-Handed True Anatomical `c0000_Armature` (`crucible_knight.glb`)**:
+   - Both Crucible Tree armor FBXs (`+90° X, 180° Z` rigid rotation) and the 150-bone `c0000_Armature` + all 5 real Elden Ring animations (`M_X @ (R_x(+90°) @ M_gltf @ R_x(-90°)) @ M_X`) are aligned to a single right-handed frame (`-Z` forward, `+Y` up, `+X` right).
+   - Physical **right hand** (`+X` in Godot) is bone **`R_Weapon` / `R_Hand`** → holds **Serpent-Hunter** (`RightWeaponAttachment`).
+   - Physical **left hand** (`-X` in Godot) is bone **`L_Weapon` / `L_Hand`** → holds **Crucible Hornshield** (`LeftWeaponAttachment`).
+2. **Weapon & Shield Local Geometry Axes & Rest Bases (`scripts/player.gd`)**:
+   - **Serpent-Hunter (`serpent_hunter.glb`)**: local **`+Z`** is blade tip (`+1.76m`, pommel `-0.45m`). `WEAPON_REST_BASIS` aims `+Z` forward & gently up `(+0.06, +0.28, -0.96)`.
+   - **Crucible Shield (`crucible_shield.glb`)**: local **`+Y`** is front face & horn (`+0.558m`), local **`±Z`** is tall vertical height (`1.024m`). `SHIELD_REST_BASIS` stands the shield upright (`+Z` → `+Y` world) with horn/face pointing forward-left `(-0.48, +0.04, -0.88)`.
 3. **Pure Static Weapon Meshes**:
    - Weapons/shields attached via `BoneAttachment3D` MUST NOT contain their own `Armature`/`Skeleton3D` or dummy `Icosphere` nodes; nested `Skeleton3D` under a character skeleton corrupts Godot skinning buffers (vertex sticking).
-4. **`c0000_Armature` Local Bone Rotation Axes (Godot-Verified Ground Truth)**:
-   - Full-body vertical crouch/bob: **`RootPos.location` `-Y`** (NOT `Pelvis` — `Pelvis` only moves legs!). Full-body forward pitch: **`RootPos.rot` `-X`**.
-   - Thigh forward swing: **`-Y`** (backward: `+Y`; NEVER `X`).
-   - Calf knee flexion backward: **`+Y`** (NEVER `-Y`, which hyperextends forward!).
-   - Spine forward lean: **`-Y`**.
-   - UpperArm / Forearm forward reach & elbow bend: **`+Y`**.
-5. **Cloth Vertex Group Remapping**:
-   - FromSoftware Havok cloth bones (`cloak`/`mantle`/`cape`, `skirt`/`hip`/`waist`) not present in the base skeleton must be remapped to `Spine2`, `Pelvis`, and `Spine1` before export, otherwise cape/faulds stretch behind the player.
+4. **Real Elden Ring Player & Boss Animations**:
+   - Player (`crucible_knight.glb`) bakes 5 genuine FromSoftware `c0000` animations in-place: `idle` (`a000_000000`), `walk` (`a000_020000`), `run` (`a000_020020`), `roll` (`a000_027100` 360° medium forward roll), `attack` (`a037_030000` Great Spear 1H R1 thrust).
+   - Boss (`rykard_boss.gd`) loads 5 genuine `c4710` Havok clips (`a000_000000`, `003000`, `003001`, `003004`, `003010`) onto `BossAnimPlayer`.
+5. **Cloth Vertex Group Remapping & Real DDS Textures**:
+   - FromSoftware Havok cloth bones (`cloak`/`mantle`/`cape`, `skirt`/`hip`/`waist`) not present in the base skeleton must be remapped to `Spine2`, `Pelvis`, and `Spine1` before export, and FBX materials must have real DDS `_a`/`_n` maps wired explicitly (ignoring broken dummy `'Image'` nodes).
 6. **Clean StateMachine Discipline**:
    - Player locomotion and actions must flow strictly through `enum State { IDLE, WALK, RUN, ROLL, ATTACK }` and `change_state()` — never reintroduce overlapping `_is_dodging` / `_is_attacking` booleans.
 7. **No Transient Artifacts in Project Tree**:
-   - Temporary test scripts (`test_*.gd`) must be deleted before committing; ephemeral workflow outputs live in `.agents/artifacts/`.
+   - Temporary test/capture scripts (`test_*.gd`, `capture_shot.gd`, `calc_real_weapons.gd`) must be deleted before committing; ephemeral workflow outputs live in `.agents/artifacts/`.
 
 ## See Also
 
