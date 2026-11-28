@@ -1,0 +1,45 @@
+# EldenMini Visual Inspection Test Scenarios (`docs/VisualQA/`)
+
+> **AMAÇ:** Yapay zeka ajanlarının (ve geliştiricilerin) tek bir sabit kareye bakıp yanılmasını önlemek için **veri güdümlü (JSON tabanlı), çok kareli film şeridi (contact sheet) ve durum senaryoları** tanımlar.
+> **Kaynak Manifest:** `docs/VisualQA/scenarios.json` → `tools/capture_visual_qa.gd` bu manifest'i doğrudan okur; yeni senaryo veya yeni animasyon karesi eklemek için kod yazmaya gerek yoktur.
+
+---
+
+## Çalıştırma Komutları
+
+```powershell
+# 1. Tüm 8 senaryoyu (toplam 32 kare!) çek + 4 QA kapısını birden koş:
+powershell -ExecutionPolicy Bypass -File tools/run_all_qa.ps1
+
+# 2. Yalnızca belirli bir senaryoyu hızlıca çek (ör. roll değişikliklerinden sonra):
+& "C:\CalismaAlani\Godot\Godot_v4.7.2-stable_win64\Godot_v4.7.2-stable_win64_console.exe" --path . -s res://tools/capture_visual_qa.gd -- --scenario=05_roll_progression
+
+# 3. Onaylı görsel değişiklik sonrası yeni Golden Baseline kaydet:
+powershell -ExecutionPolicy Bypass -File tools/run_all_qa.ps1 -UpdateBaseline
+```
+
+Çıktılar gitignored `.agents/artifacts/visual_qa/` dizinine PNG + otomatik `visual_qa_report.md` olarak kaydedilir.
+
+---
+
+## Senaryo Kataloğu (8 Senaryo / 32 İnceleme Karesi)
+
+| ID | Düzen | Kare Sayısı | Neyi Doğrular? |
+|:---|:---|:---|:---|
+| `01_arena_gameplay` | `1x1` | 1 | Genel oynanış kamerası, gerçek Elden Ring HUD (Great Rune, HP/Stamina/Boss barları, `RUN`/`DODGE`/`SERPENT HUNTER` çakışmasız), volkanik skybox ve zincirler |
+| `02_sky_cavern_wide` | `1x1` | 1 | Volkanik kaldera skybox bulut/ufuk parlaması, sisin gökyüzünü boğmaması, `RykardCavernMap` zincir ve kafesleri |
+| `03_knight_360_turnaround` | `2x2` | 4 | Şövalyenin 4 açıdan (ön-sol, arka-sağ, sol kalkan profili, sağ mızrak profili) 360° kontrolü: bronz DDS dokular, ileri bakan ayak uçları, dikey kalkan, ileri-yukarı mızrak |
+| `04_locomotion_gears` | `3x2` | 6 | Gerçek Elden Ring `walk` (`1.9 m/s`), `run` (`5.0 m/s`) ve `sprint` (`7.6 m/s`) animasyonlarının yan yana 6 karelik karşılaştırması; diz bükülme yönü ve ekipman takibi |
+| `05_roll_progression` | `3x2` | 6 | Gerçek 360° Medium Roll (`a000_027100`) akışı: çıkış (`0.05s`) → havada dalış (`0.22s`) → ters takla (`0.40s`) → toplanma (`0.58s`) → kalkış (`0.85s`) → dik duruş (`1.15s`) |
+| `06_attack_spear_progression` | `3x2` | 6 | Great Spear R1 (`a037_030000`) 6 karelik vuruş akışı: gard (`0.00s`) → geri kurulum (`0.28s`) → hamle (`0.55s`) → TAE darbe + Serpent-Hunter rüzgar mızrağı (`0.68s`) → zirve (`0.82s`) → toparlanma (`1.55s`) |
+| `07_rykard_attacks_and_vfx` | `2x2` | 4 | Rykard `atk_0` ısırık, `atk_1` savurma + şok dalgası, `atk_2` Taker's Flames (`s84711` taç + `s44010` ruh sütunu), `atk_3` alevli Rancor kafatasları (`s84042`) ve lav parçaları (`s84005`) |
+| `08_hud_states` | `2x2` | 4 | Dinamik HUD durumları: Düşük HP/Stamina + gecikmeli altın hasar izi, Faz 2 başlık değişimi (`RYKARD, LORD OF BLASPHEMY`), `YOU DIED` kızıl banner'ı, `DEMIGOD FELLED` zafer ekranı |
+
+---
+
+## AI Ajanları İçin Görsel İnceleme Protokolü
+
+1. Her görsel / animasyon / shader / HUD değişikliği sonrası `run_all_qa.ps1` (veya ilgili `--scenario=<id>`) çalıştırılır.
+2. `visual_diff_gate.gd` `%3.5` üstü piksel değişimi veya `MAE > 0.030` yakalarsa `.agents/artifacts/visual_qa_diffs/diff_*.png` fark haritası üretilir.
+3. AI ajanı, ilgili senaryo PNG'sini (`read_file` ile) doğrudan okuyup yukarıdaki `checklist` maddelerinin her birini gözle doğrulamadan "düzeldi" raporu veremez.
+4. Yeni bir özellik (ör. yeni boss saldırısı, yeni silah, yeni efekt) eklendiğinde önce `scenarios.json` içine yeni bir senaryo veya film şeridi karesi eklenir, sonra `-UpdateBaseline` ile referans güncellenir.

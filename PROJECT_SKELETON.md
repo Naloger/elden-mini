@@ -49,7 +49,8 @@ dev/
 │   ├── memory/                             # Durable records (experiments/, logs/, research/)
 │   └── artifacts/                          # Ephemeral session outputs (gitignored)
 ├── docs/
-│   └── AnimationSheets/                    # AI-readable 3D animation specs (AnimationTemplate, Player_CrucibleKnight, Boss_Rykard)
+│   ├── AnimationSheets/                    # AI-readable 3D animation specs + real Elden Ring TAE3 JSON (elden_ring_tae_data.json)
+│   └── VisualQA/                           # Data-driven multi-frame Visual Inspection test scenarios (VisualTestScenarios.md + scenarios.json)
 ├── scenes/
 │   ├── main.tscn                           # Master boss-fight scene (Arena, Player, Boss, Camera, HUD)
 │   └── rykard_props.tscn                   # Instanced Volcano Manor pillars, rubble & skull piles

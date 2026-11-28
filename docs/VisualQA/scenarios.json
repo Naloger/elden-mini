@@ -1,0 +1,366 @@
+{
+  "version": "2.0",
+  "description": "Data-driven Visual QA Scenarios & Multi-Frame Filmstrips for EldenMini (read by tools/capture_visual_qa.gd)",
+  "output_dir": "res://.agents/artifacts/visual_qa",
+  "scenarios": [
+    {
+      "id": "01_arena_gameplay",
+      "title": "Default Gameplay, Skybox & Elden Ring HUD",
+      "grid": [1, 1],
+      "checklist": [
+        "Great Rune crest, crimson HP & green Stamina bars sit cleanly at top-left in ornate bronze frames",
+        "Boss HP bar sits at bottom-center with zero overlap against RUN / DODGE / SERPENT HUNTER buttons",
+        "Volcanic caldera skybox glows behind Rykard; overhead Volcano Manor chains/cages are visible",
+        "Crucible Knight faces Rykard with cape on back, upright shield on left, spear angled forward on right"
+      ],
+      "frames": [
+        {
+          "label": "Default Gameplay",
+          "player_anim": "idle",
+          "player_time": 0.0,
+          "boss_anim": "idle",
+          "boss_time": 0.0,
+          "cam_mode": "player_rel",
+          "cam_pos": [0.0, 4.4, 7.6],
+          "cam_look_world": [0.0, 2.0, -14.0]
+        }
+      ]
+    },
+    {
+      "id": "02_sky_cavern_wide",
+      "title": "Volcanic Caldera Skybox & Overhead Chains Wide View",
+      "grid": [1, 1],
+      "checklist": [
+        "Volcanic sky shader clouds and horizon magma glow render clearly (not washed out by fog)",
+        "RykardCavernMap chains & iron cages frame the upper arena cleanly without blocking camera"
+      ],
+      "frames": [
+        {
+          "label": "Wide Sky & Chains",
+          "player_anim": "idle",
+          "player_time": 0.0,
+          "boss_anim": "idle",
+          "boss_time": 0.0,
+          "cam_mode": "player_rel",
+          "cam_pos": [0.0, 3.2, 8.0],
+          "cam_look_world": [0.0, 12.0, -24.0]
+        }
+      ]
+    },
+    {
+      "id": "03_knight_360_turnaround",
+      "title": "Crucible Knight 360-Degree Turnaround (4 Angles)",
+      "grid": [2, 2],
+      "checklist": [
+        "All 4 angles show textured bronze-gold Crucible Tree armor (no flat white/black materials)",
+        "Toes point forward (-Z) on both feet with zero twist or reversed geometry",
+        "Crucible Hornshield sits vertically on Left Hand with horn pointing forward-left (never skyward)",
+        "Serpent-Hunter spear sits in Right Hand with blade tip pointing forward-up (never into floor)"
+      ],
+      "frames": [
+        {
+          "label": "Front-Left 3/4",
+          "player_anim": "idle",
+          "player_time": 0.0,
+          "cam_mode": "player_rel",
+          "cam_pos": [-1.7, 1.4, -2.5],
+          "cam_look_rel": [0.0, 1.0, 0.0]
+        },
+        {
+          "label": "Back-Right 3/4",
+          "player_anim": "idle",
+          "player_time": 0.0,
+          "cam_mode": "player_rel",
+          "cam_pos": [1.6, 1.5, 2.3],
+          "cam_look_rel": [0.0, 1.0, 0.0]
+        },
+        {
+          "label": "Left Profile (Shield)",
+          "player_anim": "idle",
+          "player_time": 0.0,
+          "cam_mode": "player_rel",
+          "cam_pos": [-2.7, 1.2, -0.3],
+          "cam_look_rel": [0.0, 1.0, -0.1]
+        },
+        {
+          "label": "Right Profile (Spear)",
+          "player_anim": "idle",
+          "player_time": 0.0,
+          "cam_mode": "player_rel",
+          "cam_pos": [2.7, 1.2, -0.3],
+          "cam_look_rel": [0.0, 1.0, -0.3]
+        }
+      ]
+    },
+    {
+      "id": "04_locomotion_gears",
+      "title": "Real Elden Ring Walk (1.9m/s), Run/Jog (5.0m/s) & Sprint (7.6m/s) Filmstrip",
+      "grid": [3, 2],
+      "checklist": [
+        "Walk (a000_020000), Run/Jog (a000_020100) and Sprint (a000_020210) show distinct forward lean & stride progression",
+        "Knees bend backward naturally during passing phase (zero backwards hyperextension)",
+        "Spear and shield follow hand motion cleanly without clipping through chest or floor"
+      ],
+      "frames": [
+        {
+          "label": "Walk t=0.20s",
+          "player_anim": "walk",
+          "player_time": 0.20,
+          "cam_mode": "player_rel",
+          "cam_pos": [2.5, 1.3, 0.4],
+          "cam_look_rel": [0.0, 0.9, 0.0]
+        },
+        {
+          "label": "Walk t=0.65s",
+          "player_anim": "walk",
+          "player_time": 0.65,
+          "cam_mode": "player_rel",
+          "cam_pos": [2.5, 1.3, 0.4],
+          "cam_look_rel": [0.0, 0.9, 0.0]
+        },
+        {
+          "label": "Run/Jog t=0.15s",
+          "player_anim": "run",
+          "player_time": 0.15,
+          "cam_mode": "player_rel",
+          "cam_pos": [2.5, 1.3, 0.4],
+          "cam_look_rel": [0.0, 0.9, 0.0]
+        },
+        {
+          "label": "Run/Jog t=0.40s",
+          "player_anim": "run",
+          "player_time": 0.40,
+          "cam_mode": "player_rel",
+          "cam_pos": [2.5, 1.3, 0.4],
+          "cam_look_rel": [0.0, 0.9, 0.0]
+        },
+        {
+          "label": "Sprint t=0.12s",
+          "player_anim": "sprint",
+          "player_time": 0.12,
+          "cam_mode": "player_rel",
+          "cam_pos": [2.5, 1.3, 0.4],
+          "cam_look_rel": [0.0, 0.9, 0.0]
+        },
+        {
+          "label": "Sprint t=0.35s",
+          "player_anim": "sprint",
+          "player_time": 0.35,
+          "cam_mode": "player_rel",
+          "cam_pos": [2.5, 1.3, 0.4],
+          "cam_look_rel": [0.0, 0.9, 0.0]
+        }
+      ]
+    },
+    {
+      "id": "05_roll_progression",
+      "title": "Real Elden Ring 360-deg Medium Roll (a000_027100) 6-Frame Filmstrip",
+      "grid": [3, 2],
+      "checklist": [
+        "Smooth forward dive (0.05-0.22s) into inverted shoulder somersault (0.40s) and tucked roll-through (0.58s)",
+        "Clean upright spring recovery (0.85s -> 1.15s) returning to grounded feet with zero sideways twist"
+      ],
+      "frames": [
+        {
+          "label": "Roll Launch 0.05s",
+          "player_anim": "roll",
+          "player_time": 0.05,
+          "cam_mode": "player_rel",
+          "cam_pos": [2.7, 1.3, 0.3],
+          "cam_look_rel": [0.0, 0.85, 0.0]
+        },
+        {
+          "label": "Airborne Dive 0.22s",
+          "player_anim": "roll",
+          "player_time": 0.22,
+          "cam_mode": "player_rel",
+          "cam_pos": [2.7, 1.3, 0.3],
+          "cam_look_rel": [0.0, 0.85, 0.0]
+        },
+        {
+          "label": "Inverted Tuck 0.40s",
+          "player_anim": "roll",
+          "player_time": 0.40,
+          "cam_mode": "player_rel",
+          "cam_pos": [2.7, 1.3, 0.3],
+          "cam_look_rel": [0.0, 0.70, 0.0]
+        },
+        {
+          "label": "Roll-Through 0.58s",
+          "player_anim": "roll",
+          "player_time": 0.58,
+          "cam_mode": "player_rel",
+          "cam_pos": [2.7, 1.3, 0.3],
+          "cam_look_rel": [0.0, 0.70, 0.0]
+        },
+        {
+          "label": "Spring Rise 0.85s",
+          "player_anim": "roll",
+          "player_time": 0.85,
+          "cam_mode": "player_rel",
+          "cam_pos": [2.7, 1.3, 0.3],
+          "cam_look_rel": [0.0, 0.85, 0.0]
+        },
+        {
+          "label": "Guard Recovery 1.15s",
+          "player_anim": "roll",
+          "player_time": 1.15,
+          "cam_mode": "player_rel",
+          "cam_pos": [2.7, 1.3, 0.3],
+          "cam_look_rel": [0.0, 0.90, 0.0]
+        }
+      ]
+    },
+    {
+      "id": "06_attack_spear_progression",
+      "title": "Great Spear R1 Thrust (a037_030000) & Serpent-Hunter Wind-Lance 6-Frame Filmstrip",
+      "grid": [3, 2],
+      "checklist": [
+        "Clear wind-up coil back (0.28s) followed by deep athletic forward thrust lunge (0.65-0.82s)",
+        "Real Serpent-Hunter spectral wind-lance (s88830) and spiraling cone (s83063) erupt straight along spear axis at TAE impact (0.68s)",
+        "Smooth recovery back to guard (1.55s)"
+      ],
+      "frames": [
+        {
+          "label": "Guard Start 0.00s",
+          "player_anim": "attack",
+          "player_time": 0.00,
+          "cam_mode": "player_rel",
+          "cam_pos": [3.2, 1.6, 0.8],
+          "cam_look_rel": [0.0, 1.0, -1.2]
+        },
+        {
+          "label": "Wind-Up Coil 0.28s",
+          "player_anim": "attack",
+          "player_time": 0.28,
+          "cam_mode": "player_rel",
+          "cam_pos": [3.2, 1.6, 0.8],
+          "cam_look_rel": [0.0, 1.0, -1.2]
+        },
+        {
+          "label": "Thrust Drive 0.55s",
+          "player_anim": "attack",
+          "player_time": 0.55,
+          "cam_mode": "player_rel",
+          "cam_pos": [3.2, 1.6, 0.8],
+          "cam_look_rel": [0.0, 1.0, -1.2]
+        },
+        {
+          "label": "TAE Impact + Lance 0.68s",
+          "player_anim": "attack",
+          "player_time": 0.68,
+          "vfx_preset": "serpent_lance",
+          "cam_mode": "player_rel",
+          "cam_pos": [3.8, 2.0, 1.4],
+          "cam_look_rel": [0.0, 1.2, -4.5]
+        },
+        {
+          "label": "Full Lunge Apex 0.82s",
+          "player_anim": "attack",
+          "player_time": 0.82,
+          "cam_mode": "player_rel",
+          "cam_pos": [3.2, 1.6, 0.8],
+          "cam_look_rel": [0.0, 1.0, -1.2]
+        },
+        {
+          "label": "Recovery 1.55s",
+          "player_anim": "attack",
+          "player_time": 1.55,
+          "cam_mode": "player_rel",
+          "cam_pos": [3.2, 1.6, 0.8],
+          "cam_look_rel": [0.0, 1.0, -1.2]
+        }
+      ]
+    },
+    {
+      "id": "07_rykard_attacks_and_vfx",
+      "title": "Rykard (c4710) Real Havok Attacks & Blasphemous Lava/Skull VFX (4 Panels)",
+      "grid": [2, 2],
+      "checklist": [
+        "Rykard skeleton animates cleanly across atk_0 (bite), atk_1 (sweep), atk_2 (slam) and atk_3 (magma/rancor)",
+        "Real 3D Flaming Rancor Skulls (s84042), Flying Lava Chunks (s84005), Magma Crowns (s84711) & Tormented-Souls Pillars render with rich crimson-orange contrast (never overexposed flat yellow)"
+      ],
+      "frames": [
+        {
+          "label": "atk_0 Bite Lunge (1.20s)",
+          "boss_anim": "atk_0",
+          "boss_time": 1.20,
+          "boss_pos": [0.0, 0.0, -14.0],
+          "cam_mode": "world",
+          "cam_pos": [5.5, 4.2, -1.0],
+          "cam_look_world": [0.0, 3.0, -14.0]
+        },
+        {
+          "label": "atk_1 Sweep + Shockwave",
+          "boss_anim": "atk_1",
+          "boss_time": 0.60,
+          "boss_pos": [0.0, 0.0, -14.0],
+          "vfx_preset": "rykard_shockwave",
+          "cam_mode": "world",
+          "cam_pos": [-6.0, 4.5, -1.0],
+          "cam_look_world": [0.0, 2.2, -13.0]
+        },
+        {
+          "label": "atk_2 Taker's Flames",
+          "boss_anim": "atk_2",
+          "boss_time": 1.20,
+          "boss_pos": [0.0, 0.0, -14.0],
+          "vfx_preset": "rykard_flames",
+          "cam_mode": "world",
+          "cam_pos": [0.0, 3.5, 2.5],
+          "cam_look_world": [0.0, 2.4, -10.0]
+        },
+        {
+          "label": "atk_3 Rancor Skulls & Lava",
+          "boss_anim": "atk_3",
+          "boss_time": 1.20,
+          "boss_pos": [0.0, 0.0, -14.0],
+          "vfx_preset": "rykard_skulls_lava",
+          "cam_mode": "world",
+          "cam_pos": [0.0, 3.0, 2.8],
+          "cam_look_world": [0.0, 2.0, -8.0]
+        }
+      ]
+    },
+    {
+      "id": "08_hud_states",
+      "title": "HUD Combat & End-Screen States (Low HP, Phase 2, YOU DIED, DEMIGOD FELLED)",
+      "grid": [2, 2],
+      "checklist": [
+        "Low HP/Stamina shows crisp partial fills and visible golden delayed damage trail inside bronze frames",
+        "Phase 2 updates bottom boss label cleanly to RYKARD, LORD OF BLASPHEMY with golden boss damage trail",
+        "YOU DIED and DEMIGOD FELLED display dramatic Elden Ring crimson horizontal banner and retry button"
+      ],
+      "frames": [
+        {
+          "label": "Low HP + Damage Trail",
+          "hud_preset": "low_hp",
+          "cam_mode": "player_rel",
+          "cam_pos": [0.0, 4.4, 7.6],
+          "cam_look_world": [0.0, 2.0, -14.0]
+        },
+        {
+          "label": "Boss Phase 2 Transition",
+          "hud_preset": "phase2",
+          "cam_mode": "player_rel",
+          "cam_pos": [0.0, 4.4, 7.6],
+          "cam_look_world": [0.0, 2.0, -14.0]
+        },
+        {
+          "label": "YOU DIED Overlay",
+          "hud_preset": "you_died",
+          "cam_mode": "player_rel",
+          "cam_pos": [0.0, 4.4, 7.6],
+          "cam_look_world": [0.0, 2.0, -14.0]
+        },
+        {
+          "label": "DEMIGOD FELLED Overlay",
+          "hud_preset": "demigod_felled",
+          "cam_mode": "player_rel",
+          "cam_pos": [0.0, 4.4, 7.6],
+          "cam_look_world": [0.0, 2.0, -14.0]
+        }
+      ]
+    }
+  ]
+}

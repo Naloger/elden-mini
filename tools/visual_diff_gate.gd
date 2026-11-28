@@ -46,6 +46,15 @@ func _init() -> void:
 
 	if update_mode:
 		DirAccess.make_dir_recursive_absolute(base_dir)
+		var bda := DirAccess.open(base_dir)
+		if bda:
+			bda.list_dir_begin()
+			var bfn := bda.get_next()
+			while bfn != "":
+				if not bda.current_is_dir() and bfn.ends_with(".png"):
+					DirAccess.remove_absolute(base_dir + "/" + bfn)
+				bfn = bda.get_next()
+			bda.list_dir_end()
 		for fn in pngs:
 			var img := Image.load_from_file(cur_dir + "/" + fn)
 			if img:
