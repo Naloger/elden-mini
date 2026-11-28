@@ -311,21 +311,26 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -310.0
-offset_top = -150.0
-offset_right = -36.0
-offset_bottom = -50.0
+offset_left = -350.0
+offset_top = -146.0
+offset_right = -18.0
+offset_bottom = -56.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_constants/separation = 18
+theme_override_constants/separation = 10
+
+[node name="RunBtn" type="Button" parent="HUD/TouchControls/Actions" unique_id=1982736455]
+custom_minimum_size = Vector2(92, 86)
+layout_mode = 2
+text = "RUN"
 
 [node name="DodgeBtn" type="Button" parent="HUD/TouchControls/Actions" unique_id=1088773304]
-custom_minimum_size = Vector2(110, 90)
+custom_minimum_size = Vector2(98, 86)
 layout_mode = 2
 text = "DODGE"
 
 [node name="AttackBtn" type="Button" parent="HUD/TouchControls/Actions" unique_id=907541089]
-custom_minimum_size = Vector2(140, 90)
+custom_minimum_size = Vector2(122, 86)
 layout_mode = 2
 text = "SERPENT
 HUNTER"

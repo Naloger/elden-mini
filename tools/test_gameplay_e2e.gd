@@ -52,14 +52,16 @@ func _init() -> void:
 	var spd_run: float = Vector2(player.velocity.x, player.velocity.z).length()
 	_assert("Normal input triggers State.RUN (Elden Ring Jog) @ ~5.0 m/s", player.current_state == player.State.RUN and absf(spd_run - 5.0) < 0.35, "state=%d spd=%.2f" % [player.current_state, spd_run])
 
-	# 3. Test SPRINT (full stick 1.0 -> ~7.6 m/s, State.SPRINT + stamina drain)
+	# 3. Test SPRINT (holding RUN button + stick -> ~7.6 m/s, State.SPRINT + stamina drain)
 	var stam_before_sprint: float = player.stamina
-	player.touch_move_vec = Vector2(0.0, -1.0)
+	player.touch_move_vec = Vector2(0.0, -0.85)
+	player.touch_sprint_held = true
 	await _step_physics(20)
 	var spd_sprint: float = Vector2(player.velocity.x, player.velocity.z).length()
-	_assert("Full stick triggers State.SPRINT @ ~7.6 m/s & drains stamina", player.current_state == player.State.SPRINT and absf(spd_sprint - 7.6) < 0.4 and player.stamina < stam_before_sprint - 1.0, "state=%d spd=%.2f stam=%.1f->%.1f" % [player.current_state, spd_sprint, stam_before_sprint, player.stamina])
+	_assert("Holding RUN button triggers State.SPRINT @ ~7.6 m/s & drains stamina", player.current_state == player.State.SPRINT and absf(spd_sprint - 7.6) < 0.4 and player.stamina < stam_before_sprint - 1.0, "state=%d spd=%.2f stam=%.1f->%.1f" % [player.current_state, spd_sprint, stam_before_sprint, player.stamina])
 
 	# Return to IDLE
+	player.touch_sprint_held = false
 	player.touch_move_vec = Vector2.ZERO
 	await _step_physics(15)
 	_assert("Releasing input returns cleanly to State.IDLE", player.current_state == player.State.IDLE)

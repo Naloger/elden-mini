@@ -30,6 +30,7 @@ var current_state: State = State.IDLE
 var hp: float = 100.0
 var stamina: float = 100.0
 var touch_move_vec: Vector2 = Vector2.ZERO
+var touch_sprint_held: bool = false
 
 var _state_timer: float = 0.0
 var _roll_elapsed: float = 0.0
@@ -302,7 +303,7 @@ func _get_real_roll_speed(t: float) -> float:
 	return 0.0
 
 func _is_sprint_requested() -> bool:
-	return Input.is_key_pressed(KEY_SHIFT) or touch_move_vec.length() > 0.85
+	return Input.is_key_pressed(KEY_SHIFT) or touch_sprint_held
 
 func _is_slow_walk_requested(input_mag: float) -> bool:
 	return Input.is_key_pressed(KEY_ALT) or (touch_move_vec.length() > 0.05 and input_mag < 0.45)

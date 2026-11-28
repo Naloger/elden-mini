@@ -56,10 +56,14 @@ func _init() -> void:
 	# 2. HUD Non-Overlap Check
 	var player_bars: Control = hud.get_node_or_null("PlayerBars")
 	var boss_box: Control = hud.get_node_or_null("BossContainer")
+	var actions_box: Control = hud.get_node_or_null("TouchControls/Actions")
 	if player_bars and boss_box:
 		var r_p := player_bars.get_global_rect()
 		var r_b := boss_box.get_global_rect()
 		_check("HUD BossContainer does NOT overlap PlayerBars", not r_p.intersects(r_b), "player=%s boss=%s" % [str(r_p), str(r_b)])
+		if actions_box:
+			var r_a := actions_box.get_global_rect()
+			_check("HUD Actions (RUN/DODGE/ATTACK) do NOT overlap BossContainer", not r_a.intersects(r_b), "actions=%s boss=%s" % [str(r_a), str(r_b)])
 
 	# 3. Player Skeleton, Real Elden Ring Animations & Equipment Check
 	var visual: Node3D = player.get_node("Visual")

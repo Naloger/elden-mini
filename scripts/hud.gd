@@ -22,6 +22,7 @@ var _boss_hp_trail: ProgressBar = null
 @onready var retry_btn: Button = $EndOverlay/VBox/RetryButton
 @onready var joy_base: Control = $TouchControls/JoystickBase
 @onready var joy_knob: ColorRect = $TouchControls/JoystickBase/Knob
+@onready var run_btn: Button = $TouchControls/Actions/RunBtn
 @onready var dodge_btn: Button = $TouchControls/Actions/DodgeBtn
 @onready var attack_btn: Button = $TouchControls/Actions/AttackBtn
 
@@ -43,6 +44,7 @@ func _ready() -> void:
 	_apply_elden_bar_style(player_stam_bar, TEX_STAM_FILL, false)
 	_boss_hp_trail = _apply_elden_bar_style(boss_hp_bar, TEX_HP_FILL, true)
 	_style_boss_label()
+	_style_action_slot_button(run_btn)
 	_style_action_slot_button(dodge_btn)
 	_style_action_slot_button(attack_btn)
 	_style_end_banner()
@@ -56,6 +58,9 @@ func _ready() -> void:
 		_player.hp_changed.connect(_on_player_hp)
 		_player.stamina_changed.connect(_on_player_stam)
 		_player.died.connect(_on_player_died)
+		if run_btn:
+			run_btn.button_down.connect(func(): _player.touch_sprint_held = true)
+			run_btn.button_up.connect(func(): _player.touch_sprint_held = false)
 		dodge_btn.pressed.connect(_player.trigger_dodge)
 		attack_btn.pressed.connect(_player.trigger_attack)
 
